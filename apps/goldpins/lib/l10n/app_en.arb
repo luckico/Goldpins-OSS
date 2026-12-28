@@ -1,0 +1,943 @@
+{
+  "@@locale": "en",
+  "openSave": "Open Save File",
+  "openFolder": "Open Folder",
+  "batchImportPkm": "Batch Import Pokémon",
+  "importFromFolder": "Import from Folder",
+  "batchImportResult": "Imported {imported} Pokémon ({skipped} skipped)",
+  "@batchImportResult": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "dropToImportPkm": "Drop Pokémon files to import into this box",
+  "closeSave": "Close Save",
+  "about": "About",
+  "aboutLegal": "Free software under GPL-3.0-or-later.",
+  "aboutUnofficial": "Unofficial, independent tool. Not affiliated with or endorsed by any game publisher or console manufacturer.",
+  "aboutCredit": "Save data support comes from PKHeX by Kaphotics and contributors.",
+  "aboutUpstream": "PKHeX version {commit}",
+  "@aboutUpstream": {
+    "placeholders": {
+      "commit": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSource": "Source code: {url}",
+  "@aboutSource": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "boxTitle": "Box {number}",
+  "@boxTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "previousBox": "Previous box",
+  "nextBox": "Next box",
+  "egg": "Egg",
+  "emptySlot": "Empty",
+  "level": "Lv. {level}",
+  "@level": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelShort": "L{level}",
+  "@levelShort": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "movePp": "PP",
+  "readOnlyNotice": "This save opens read-only for now.",
+  "checksumNotice": "This save failed its integrity check and opens read-only.",
+  "errorUnsupported": "This file isn't a supported save. Make sure you picked the game's save file.",
+  "errorCorrupt": "This save is damaged and can't be opened. Try a backup copy.",
+  "errorEngineMissing": "Save editing isn't available on this device.",
+  "errorReadFile": "The file couldn't be read. Make sure it still exists and try again.",
+  "errorReopenFile": "This file can't be opened from the recent list anymore. Open it again with Open Save File.",
+  "errorGeneric": "Something went wrong. Try again.",
+  "connectKinkan": "Connect Kinkan",
+  "disconnectKinkan": "Disconnect",
+  "refresh": "Refresh",
+  "partyTitle": "Party",
+  "save": "Save",
+  "undo": "Undo",
+  "redo": "Redo",
+  "moreActions": "More",
+  "statusDetails": "Status",
+  "exportCopy": "Export Copy",
+  "backups": "Backups",
+  "noBackups": "No backups yet. A backup is made each time you save.",
+  "restore": "Restore",
+  "restoreConfirm": "Restore this backup? The current save is backed up first.",
+  "playInKinkan": "Play in Kinkan",
+  "statesWarning": "Start this game from its in-game save. Loading a save state in Kinkan will discard your edits.",
+  "savedNotice": "Saved. The previous version was kept as a backup.",
+  "restoredNotice": "Backup restored.",
+  "exportedNotice": "Copy exported.",
+  "saveInPlaceUnavailable": "Changes to this file can't be saved in place. Use Export Copy to keep them.",
+  "saveInPlaceNeedsFolder": "Allow access to this save's folder to save changes in place, with backups kept beside it. Or use Export Copy.",
+  "grantFolderAccess": "Allow Folder Access…",
+  "errorFolderMismatch": "The folder you chose doesn't contain this save. Choose the folder the save is in.",
+  "discardTitle": "Discard changes?",
+  "discardBody": "Your edits to this save haven't been saved.",
+  "discard": "Discard",
+  "cancel": "Cancel",
+  "apply": "Apply",
+  "delete": "Delete",
+  "copy": "Copy",
+  "paste": "Paste",
+  "editPokemon": "Edit",
+  "species": "Species",
+  "nickname": "Nickname",
+  "levelLabel": "Level",
+  "nature": "Nature",
+  "heldItem": "Held item",
+  "none": "None",
+  "moves": "Moves",
+  "shiny": "Shiny",
+  "editorTabInfo": "Details",
+  "ivs": "Individual values",
+  "evs": "Effort values",
+  "friendship": "Friendship",
+  "search": "Search",
+  "statHp": "HP",
+  "statAtk": "Atk",
+  "statDef": "Def",
+  "statSpA": "SpA",
+  "statSpD": "SpD",
+  "statSpe": "Spe",
+  "statsPreview": "Stats",
+  "errorInvalidEdit": "That change isn't allowed in this game.",
+  "errorNotKinkanFolder": "This isn't Kinkan' data folder. Choose the folder that contains Kinkan' saves.",
+  "errorKinkanMissing": "Kinkan isn't installed on this device.",
+  "errorPartyLast": "The party needs at least one Pokémon.",
+  "errorGameRunning": "Quit Kinkan before saving, then try again.",
+  "errorLeaseHeld": "Kinkan is using this save. Close the game in Kinkan and try again.",
+  "errorSourceChanged": "The save changed since you opened it. Close it, open it again and redo your edits.",
+  "errorFolderNotWritable": "Goldpins can't save in this folder. Use Export Copy instead.",
+  "errorBackupMissing": "This backup is no longer available.",
+  "errorWriteFailed": "Saving failed. The original save is unchanged.",
+  "tabOverview": "Overview",
+  "tabStats": "Stats",
+  "ability": "Ability",
+  "ball": "Poké Ball",
+  "originalTrainer": "Original trainer",
+  "trainerId": "Trainer ID",
+  "secretId": "Secret ID",
+  "originGame": "Origin game",
+  "metLocation": "Met location",
+  "metLevel": "Met level",
+  "experience": "Experience",
+  "generationBadge": "Gen {gen}",
+  "@generationBadge": {
+    "placeholders": {
+      "gen": {
+        "type": "int"
+      }
+    }
+  },
+  "boxesTitle": "Boxes",
+  "boxOccupancy": "{count}/{total}",
+  "@boxOccupancy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterBox": "Filter box",
+  "selectSlotHint": "Select a Pokémon to inspect or edit.",
+  "emptySlotHint": "Empty slot",
+  "lockedSlot": "Locked",
+  "maxIvs": "Max",
+  "reset": "Reset",
+  "evTotal": "{used} / {max}",
+  "@evTotal": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "statTotal": "Total",
+  "readOnlyBadge": "Read-only",
+  "unsavedBadge": "Unsaved",
+  "language": "Language",
+  "languageSystem": "System",
+  "languageGameDataEnglishHint": "Game data names and legality checks are shown in English for this language.",
+  "navModules": "Modules",
+  "navSettings": "Settings",
+  "statusReady": "Ready",
+  "modulePokemonName": "Pokémon",
+  "back": "Back",
+  "navCheats": "Cheats",
+  "cheatsSearchGames": "Search games",
+  "cheatsSearch": "Search cheats",
+  "cheatsRegionAll": "All regions",
+  "cheatsSourceGeneral": "General",
+  "cheatsPickGame": "Choose a game",
+  "cheatsNoResults": "No results",
+  "cheatsLoadFailed": "Couldn't load the cheat list. Reinstall the app and try again.",
+  "cheatsCopy": "Copy code",
+  "cheatsCopied": "Code copied",
+  "cheatsGameCount": "{count, plural, =1{1 game} other{{count} games}}",
+  "@cheatsGameCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cheatsRegionName": "{region, select, usa{USA} europe{Europe} japan{Japan} world{World} australia{Australia} korea{Korea} china{China} asia{Asia} germany{Germany} france{France} spain{Spain} italy{Italy} netherlands{Netherlands} sweden{Sweden} uk{UK} taiwan{Taiwan} brazil{Brazil} russia{Russia} canada{Canada} denmark{Denmark} norway{Norway} greece{Greece} ireland{Ireland} scandinavia{Scandinavia} other{}}",
+  "@cheatsRegionName": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "cheatsRegionSeparator": ", ",
+  "openLicenses": "Open-Source Licenses",
+  "legalityFixedNotice": "Legality fixes applied.",
+  "batchDoneNotice": "Batch edit completed.",
+  "encounterGeneratedNotice": "Pokémon generated into box.",
+  "giftReceivedNotice": "Mystery Gift received into box.",
+  "importedNotice": "Imported.",
+  "workspaceTabBoxes": "Boxes",
+  "workspaceTabTrainer": "Trainer",
+  "workspaceTabGifts": "Mystery Gifts",
+  "legalityTitle": "Legality",
+  "legalityValid": "Legal",
+  "legalityFlagged": "Flagged",
+  "legalityFixQuick": "Quick Fix",
+  "legalityFixRegen": "Regenerate Legal",
+  "legalityShowVerbose": "Full report",
+  "legalityHideVerbose": "Summary",
+  "filterIllegalOnly": "Flagged only",
+  "filterShinyOnly": "Shiny only",
+  "trainerTabProfile": "Profile",
+  "trainerTabBag": "Bag",
+  "trainerTabPokedex": "Pokédex",
+  "trainerTabMisc": "More",
+  "trainerName": "Trainer Name",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "money": "Money",
+  "maxButton": "Max",
+  "playTime": "Play Time",
+  "hoursLabel": "Hours",
+  "minutesLabel": "Minutes",
+  "secondsLabel": "Seconds",
+  "badges": "Badges",
+  "allBadges": "All badges",
+  "addItem": "Add Item",
+  "giveAllItems": "Give All",
+  "bagEmpty": "No items in this pocket.",
+  "pokedexSeen": "Seen",
+  "pokedexCaught": "Caught",
+  "pokedexSeenAll": "Seen All",
+  "pokedexCaughtAll": "Caught All",
+  "pokedexClearAll": "Clear All",
+  "daycareTitle": "Daycare",
+  "daycareEmpty": "No Pokémon in daycare.",
+  "daycareOccupied": "Occupied",
+  "boxNamesTitle": "Box Names",
+  "renameBox": "Rename Box",
+  "dbTabEncounters": "Encounter Database",
+  "dbTabBatch": "Batch Editor",
+  "dbTabShowdown": "Showdown Import",
+  "selectSpeciesPrompt": "Choose a species to search legal encounters",
+  "noEncountersFound": "No legal encounters found for this save.",
+  "generateToBox": "Generate",
+  "encounterViewList": "List",
+  "encounterViewGrid": "Grid",
+  "encounterPickSpecies": "Choose species",
+  "encounterSelectHint": "Select an encounter to see what it gives.",
+  "encounterMethod": "Method",
+  "encounterGame": "Game",
+  "encounterLocation": "Location",
+  "encounterFixedMoves": "Fixed moves",
+  "encounterStartingMoves": "Starting moves",
+  "encounterAbilities": "Possible abilities",
+  "encounterHiddenAbility": "Hidden",
+  "encounterBaseStats": "Base stats",
+  "encounterShinyAlways": "Always shiny",
+  "encounterShinyNever": "Never shiny",
+  "encounterFlawlessIvs": "{count} perfect IVs",
+  "@encounterFlawlessIvs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "encounterDetailError": "Couldn't load this encounter. Try another one.",
+  "batchScope": "Scope",
+  "scopeCurrentBox": "Current Box",
+  "scopeAllBoxes": "All Boxes",
+  "scopeAll": "Party + All Boxes",
+  "batchAction": "Action",
+  "batchClearEvs": "Clear EVs",
+  "batchSetLevel": "Set Level",
+  "batchSetShiny": "Set Shiny",
+  "batchSetFriendship": "Set Friendship",
+  "batchSetOt": "Set OT to Trainer",
+  "batchHealPp": "Restore PP",
+  "batchSortBox": "Sort Current Box",
+  "batchRun": "Run Batch",
+  "batchResultSummary": "Matched {matched}, modified {modified}.",
+  "@batchResultSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "modified": {
+        "type": "int"
+      }
+    }
+  },
+  "showdownPlaceholder": "Paste a Pokémon Showdown set here…",
+  "importShowdown": "Import to Box",
+  "copyShowdown": "Copy Showdown Set",
+  "showdownCopied": "Showdown set copied to clipboard.",
+  "exportPkmFile": "Export Pokémon File",
+  "importPkmFile": "Import Pokémon File",
+  "giftsUnsupported": "This save does not support Mystery Gifts.",
+  "importGiftFile": "Import Gift File",
+  "receiveGift": "Receive to Box",
+  "recentFilesTitle": "Recent Files",
+  "clearRecent": "Clear",
+  "selectionBatchTitle": "Batch edit {count} selected",
+  "@selectionBatchTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterType": "Type",
+  "filterAnyType": "Any type",
+  "filterAnyCategory": "Any category",
+  "pouchItems": "Items",
+  "pouchKeyItems": "Key items",
+  "pouchTMHMs": "TMs & HMs",
+  "pouchMedicine": "Medicine",
+  "pouchBerries": "Berries",
+  "pouchBalls": "Poké Balls",
+  "pouchBattleItems": "Battle items",
+  "pouchMailItems": "Mail",
+  "pouchZCrystals": "Z-Crystals",
+  "pouchCandy": "Candy",
+  "pouchTreasure": "Treasures",
+  "pouchIngredients": "Ingredients",
+  "pouchMegaStones": "Mega Stones",
+  "appearance": "Appearance",
+  "appearanceSystem": "Match system",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "selectMultiple": "Select multiple",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAllInBox": "Select all in box",
+  "moveToBox": "Move to box",
+  "batchEditSelected": "Batch edit",
+  "done": "Done",
+  "backupKeepLabel": "Backups to keep",
+  "backupKeepAll": "Keep all",
+  "backupKeepCount": "Newest {count}",
+  "@backupKeepCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupKeepHint": "After each save, older backups of that save beyond this number are deleted and can't be restored.",
+  "trainerTabEvents": "Events",
+  "trainerTabHallOfFame": "Hall of Fame",
+  "flagTypeStory": "Story",
+  "flagTypeGift": "Gifts",
+  "flagTypeEncounter": "Encounters",
+  "flagTypeTrainer": "Trainers",
+  "flagTypeRebattle": "Rematches",
+  "flagTypeHiddenItem": "Hidden items",
+  "flagTypeFly": "Fly spots",
+  "flagTypeFeature": "Features",
+  "flagTypeAchievement": "Achievements",
+  "flagTypeStatistic": "Statistics",
+  "flagTypeMisc": "Other",
+  "filterAll": "All",
+  "noResults": "No results",
+  "eventFlagsHint": "Changing story flags can skip or repeat events and may make the game behave unexpectedly.",
+  "hallOfFameEmpty": "No Hall of Fame records in this save.",
+  "hallOfFameEntry": "Entry {number}",
+  "@hallOfFameEntry": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dropToOpen": "Drop to open the save",
+  "helpIvs": "Individual values set how high each stat can grow. Values the Pokémon could not have are flagged by the legality check.",
+  "helpEvs": "Effort values grow through battles. Going over the total limit gets the Pokémon flagged.",
+  "helpOt": "If the trainer name or ID differs from yours, the game treats the Pokémon as traded and it may not obey.",
+  "helpBall": "The ball must be one that this kind of encounter allows, or the Pokémon is flagged.",
+  "helpMetLevel": "Must match where and how the Pokémon was met, or the legality check flags it.",
+  "helpLegalityFix": "Quick fix changes only the fields with common problems. Rebuild from a legal encounter regenerates most of the Pokémon.",
+  "helpFriendship": "Affects some evolutions and the power of a few moves.",
+  "helpPid": "PID and EC decide shininess, gender and nature in older games. They change only through legality fixes.",
+  "exportBackupPackage": "Export backup package",
+  "errorBoxFull": "That box has no free slots. Pick another box.",
+  "chooseSaveTitle": "Choose a save",
+  "chooseSaveMessage": "This memory card holds saves from several games. Pick one to open.",
+  "openEntry": "Open",
+  "errorMultipleSaves": "This file holds several saves. Open it again and pick one.",
+  "eventTabFlags": "Flags",
+  "eventTabValues": "Values",
+  "eventValuesHint": "Only values the game names can be changed. Wrong values can block story progress.",
+  "eventValueOther": "Other ({value})",
+  "flagGroupSystem": "System",
+  "trainerTabBattle": "Battle",
+  "battleFacilityFrontier": "Battle Frontier",
+  "battleFacilityTower": "Battle Tower",
+  "battleFacilitySubway": "Battle Subway",
+  "battleFacilityMaison": "Battle Maison",
+  "battleFacilityTree": "Battle Tree",
+  "battlePoints": "Battle Points",
+  "battleModeSingle": "Singles",
+  "battleModeDouble": "Doubles",
+  "battleModeTriple": "Triples",
+  "battleModeRotation": "Rotation",
+  "battleModeMulti": "Multi",
+  "battleModeMultiNpc": "Multi with partner",
+  "battleModeMultiFriends": "Multi with friend",
+  "battleSuper": "Super",
+  "battleStatCurrent": "Current streak",
+  "battleStatBest": "Best streak",
+  "battleStatWins": "Total wins",
+  "battleStatRank": "Rank",
+  "hallOfFameFirst": "First champion team",
+  "hallOfFameLatest": "Latest champion team",
+  "battleFacilityDome": "Battle Dome",
+  "battleFacilityPalace": "Battle Palace",
+  "battleFacilityArena": "Battle Arena",
+  "battleFacilityFactory": "Battle Factory",
+  "battleFacilityPike": "Battle Pike",
+  "battleFacilityPyramid": "Battle Pyramid",
+  "battleFacilityHall": "Battle Hall",
+  "battleFacilityCastle": "Battle Castle",
+  "battleFacilityArcade": "Battle Arcade",
+  "battleModeMultiLink": "Link multi",
+  "battleModeWifi": "Wi-Fi",
+  "battleLevel50": "Lv. 50",
+  "battleLevelOpen": "Open Level",
+  "battleStatChampionships": "Championships",
+  "battleStatSwapsCurrent": "Current swaps",
+  "battleStatSwapsBest": "Most swaps",
+  "battleStatCleared": "Total cleared",
+  "battleStatCpCurrent": "Castle Points",
+  "battleStatCpBest": "Most Castle Points",
+  "hallOfFameEntered": "First entered the Hall of Fame",
+  "@eventValueOther": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAnyGeneration": "Any generation",
+  "filterCategory": "Category",
+  "moveDamaging": "Damaging",
+  "movePhysical": "Physical",
+  "moveSpecial": "Special",
+  "moveStatus": "Status",
+  "movePower": "Power",
+  "moveAccuracy": "Accuracy",
+  "@movePp": {
+    "description": "Power points of a move (short)"
+  },
+  "movePriority": "Priority",
+  "moveDetails": "Details",
+  "natureNeutral": "Neutral",
+  "@natureNeutral": {
+    "description": "Nature that raises and lowers the same stat"
+  },
+  "aboutPokeapi": "Move and ability descriptions and badge images come from PokeAPI.",
+  "@aboutPokeapi": {
+    "description": "About section credit for third-party reference data"
+  },
+  "sortDefault": "Default order",
+  "sortPowerDesc": "Power, high to low",
+  "@sortDefault": {
+    "description": "Picker sort menu: the list's normal order."
+  },
+  "@sortPowerDesc": {
+    "description": "Move picker sort: highest power first."
+  },
+  "gender": "Gender",
+  "creatureMale": "Male",
+  "creatureFemale": "Female",
+  "genderless": "Genderless",
+  "@gender": {
+    "description": "Label of a creature's gender in the editor."
+  },
+  "@creatureMale": {
+    "description": "Male gender of a creature (not a person)."
+  },
+  "@creatureFemale": {
+    "description": "Female gender of a creature (not a person)."
+  },
+  "@genderless": {
+    "description": "Species without gender."
+  },
+  "currentHandler": "Current handler",
+  "currentHandlerNone": "Still with the original trainer",
+  "helpCurrentHandler": "Who holds it now if it was traded. Leave empty to keep it with the original trainer.",
+  "@currentHandler": {
+    "description": "Editor field: trainer currently holding a traded creature."
+  },
+  "@currentHandlerNone": {
+    "description": "Placeholder of the current handler field when empty."
+  },
+  "@helpCurrentHandler": {
+    "description": "Help line under the current handler field."
+  },
+  "fldLanguage": "Language",
+  "fldVersion": "Origin game",
+  "fldOriginalTrainerGender": "Trainer gender",
+  "fldMetLocation": "Met location",
+  "fldMetLevel": "Met level",
+  "fldMetDate": "Met date",
+  "fldEggLocation": "Egg received at",
+  "fldEggMetDate": "Egg date",
+  "fldFatefulEncounter": "Fateful encounter",
+  "fldIsEgg": "Is an egg",
+  "fldIsNicknamed": "Has nickname",
+  "fldBattleVersion": "Battle version",
+  "fldObedienceLevel": "Obedience level",
+  "fldMovePP": "PP",
+  "fldMovePPUps": "PP Ups",
+  "secRelearnMoves": "Relearnable moves",
+  "fldMoveSlot": "Move {n}",
+  "@fldMoveSlot": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fldPokerusStrain": "Pokérus strain",
+  "fldPokerusDays": "Pokérus days left",
+  "fldStatNature": "Stat nature (mint)",
+  "fldMarking": "Marking",
+  "fldMarkingColor": "Marking",
+  "fldHyperTraining": "Hyper training",
+  "fldAwakeningValue": "Awakening value",
+  "fldGanbaruValue": "Effort level",
+  "fldDynamaxLevel": "Dynamax level",
+  "fldCanGigantamax": "Gigantamax factor",
+  "fldIsAlpha": "Alpha",
+  "fldIsNoble": "Noble",
+  "fldTeraTypeOriginal": "Tera Type",
+  "fldTeraTypeOverride": "Tera Type (changed)",
+  "fldHeightScalar": "Height",
+  "fldWeightScalar": "Weight",
+  "fldScale": "Size",
+  "fldFormArgument": "Form value",
+  "fldSociability": "Sociability",
+  "fldContestCool": "Coolness",
+  "fldContestBeauty": "Beauty",
+  "fldContestCute": "Cuteness",
+  "fldContestSmart": "Cleverness",
+  "fldContestTough": "Toughness",
+  "fldContestSheen": "Sheen",
+  "fldHandlingTrainerGender": "Handler gender",
+  "fldHandlingTrainerFriendship": "Friendship with handler",
+  "fldOriginalTrainerFriendship": "Friendship with trainer",
+  "fldHandlingTrainerLanguage": "Handler language",
+  "fldOriginalTrainerMemory": "Trainer memory",
+  "fldOriginalTrainerMemoryVariable": "Trainer memory detail",
+  "fldOriginalTrainerMemoryFeeling": "Trainer memory feeling",
+  "fldOriginalTrainerMemoryIntensity": "Trainer memory strength",
+  "fldHandlingTrainerMemory": "Handler memory",
+  "fldHandlingTrainerMemoryVariable": "Handler memory detail",
+  "fldHandlingTrainerMemoryFeeling": "Handler memory feeling",
+  "fldHandlingTrainerMemoryIntensity": "Handler memory strength",
+  "fldOriginalTrainerAffection": "Affection with trainer",
+  "fldHandlingTrainerAffection": "Affection with handler",
+  "fldFullness": "Fullness",
+  "fldEnjoyment": "Enjoyment",
+  "fldTracker": "Transfer tracker",
+  "fldSuperTrainBitFlags": "Super training medals",
+  "fldSecretSuperTrainingUnlocked": "Secret super training unlocked",
+  "fldSuperTrainSupremelyTrained": "Supremely trained",
+  "fldRibbon": "Ribbon",
+  "fldRibbonCount": "Ribbon count",
+  "fldTechRecord": "Technical record learned",
+  "fldMovePurchased": "Move purchased",
+  "fldMoveMastered": "Move mastered",
+  "fldMovePlus": "Plus move",
+  "fldBoxWallpaper": "Wallpaper",
+  "fldGiftRibbon": "Gift ribbon",
+  "fldItemCount": "Count",
+  "fldBestScore": "Best score",
+  "fldRecord": "Record",
+  "fldInitialized": "Recorded",
+  "fldConfusionChance": "Confusion chance (%)",
+  "fldPoints": "Points",
+  "fldOPowerState": "O-Power",
+  "fldPuffCount": "Poké Puffs held",
+  "fldPuff": "Poké Puff",
+  "fldCaptured": "Caught",
+  "fldTransferred": "Transferred",
+  "fldGearUnlocked": "Gear unlocked",
+  "fldPokegearContact": "Contact",
+  "fldMailWord": "Message word",
+  "secOrigin": "Origin",
+  "secMovesDetail": "Moves",
+  "secCondition": "Condition and markings",
+  "secTraining": "Training",
+  "secContest": "Contest",
+  "secMemories": "Trainers and memories",
+  "secSuperTraining": "Super training",
+  "secRibbons": "Ribbons",
+  "secTechRecords": "Technical records",
+  "secMoveShop": "Move tutor",
+  "secPlusMoves": "Plus moves",
+  "secAllFields": "All fields",
+  "secRecords": "Game records",
+  "secBoxLayout": "Box wallpapers",
+  "secGiftRibbons": "Gift ribbons",
+  "secRoamer": "Roaming Pokémon",
+  "secClock": "Clock",
+  "secClockInitial": "Clock start",
+  "secClockElapsed": "Time elapsed",
+  "secPokeblocks": "Pokéblock case",
+  "secPokeblock": "Pokéblock",
+  "secApricorns": "Apricorns",
+  "secPokeathlon": "Pokéathlon",
+  "secPokeathlonBest": "Best scores",
+  "secSafari": "Safari Zone",
+  "secHoneyTrees": "Honey trees",
+  "secHoneyTree": "Honey tree",
+  "secPoffins": "Poffins",
+  "secPoffin": "Poffin",
+  "secChatter": "Chatot's cry",
+  "secUnityTower": "Unity Tower",
+  "secGlobalLink": "Global Link",
+  "secEntralink": "Entralink",
+  "secBattleSubway": "Battle Subway",
+  "secMedals": "Medals",
+  "secMedal": "Medal",
+  "secJoinAvenue": "Join Avenue",
+  "secFesta": "Funfest missions",
+  "secOpower": "O-Powers",
+  "secPokepuffs": "Poké Puffs",
+  "secLink": "Pokémon Link",
+  "secEncount": "Encounters",
+  "secSecretBase": "Secret bases",
+  "secSecretBaseSelf": "My secret base",
+  "secSecretBaseOther": "Visiting base",
+  "secFestivalPlaza": "Festival Plaza",
+  "secFestaFacility": "Facility",
+  "secPokebeans": "Poké Beans",
+  "secResort": "Poké Pelago",
+  "secCaptureRecords": "Catch counts",
+  "secTransferRecords": "Transfer counts",
+  "secCaptureTotals": "Totals",
+  "secRaidGalar": "Max Raid dens (Galar)",
+  "secRaidArmor": "Max Raid dens (Isle of Armor)",
+  "secRaidCrown": "Max Raid dens (Crown Tundra)",
+  "secRaid": "Raid",
+  "secRaidSeeds": "Seeds",
+  "secRaidPaldea": "Tera Raids (Paldea)",
+  "secRaidKitakami": "Tera Raids (Kitakami)",
+  "secRaidBlueberry": "Tera Raids (Blueberry)",
+  "secRaidSevenStar": "7-star Tera Raids",
+  "secUndergroundItems": "Underground items",
+  "secUndergroundItem": "Item",
+  "secSealStickers": "Seals",
+  "secSeal": "Seal",
+  "secBattleTrainers": "Trainer rematches",
+  "secDonuts": "Donuts",
+  "secDonut": "Donut",
+  "secGear": "Gear",
+  "secGearOutfits": "Shiny outfits",
+  "secSaveGeneral": "General",
+  "secBlock": "Save block",
+  "secMailbox": "Mailbox",
+  "secMail": "Mail",
+  "secPokegear": "Pokégear contacts",
+  "secJoinAvenueVisitor": "Visitor",
+  "secJoinAvenueOccupant": "Shop owner",
+  "secJoinAvenueFan": "Fan",
+  "secJoinAvenueAssistant": "Assistant",
+  "formApplyCount": "Apply {count}",
+  "@formApplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorTabAdvanced": "Advanced",
+  "editorIdentity": "IDs and data",
+  "ribbonsGiveAll": "Give all",
+  "ribbonsClearAll": "Clear all",
+  "trainerTabEditors": "Game data",
+  "editorsGroupGame": "Features",
+  "editorsGroupBlocks": "Save blocks",
+  "editorsBlocksHint": "Values as stored in the save. Change only what you understand; a backup is kept.",
+  "editorsEmpty": "This save has no other data to edit.",
+  "detailsHint": "Every field of this Pokémon. Changes take effect after Apply.",
+  "secBattlePass": "Battle Pass",
+  "secBattlePasses": "Battle Passes",
+  "secBattleTrainer": "Trainer",
+  "secBattleVideos": "Battle Videos",
+  "secBattleVideo": "Battle Video",
+  "secBerryPlot": "Berry Plot",
+  "secBerryField": "Berry Fields",
+  "secCgear": "C-Gear Skin",
+  "secCountry": "Country",
+  "secDlc5": "C-Gear and Downloads",
+  "secDlcContent": "Downloaded Content",
+  "secPokestar": "Pokéstar Studios",
+  "secPwt": "Pokémon World Tournament",
+  "secFashion": "Fashion",
+  "secGeonet": "Geonet",
+  "secDexStatus": "Entry",
+  "secDexSeen": "Seen",
+  "secDexShown": "Shown in Pokédex",
+  "secDexDisplay": "Pokédex Look",
+  "secDexGender": "Gender Seen",
+  "secDexForms": "Forms",
+  "secDexFormsSeen": "Forms Seen",
+  "secDexFormsShown": "Forms Shown",
+  "secDexLanguages": "Languages",
+  "secDexResearch": "Research Tasks",
+  "secDexSizes": "Size Records",
+  "secDexSeenWild": "Seen in the Wild",
+  "secDexObtained": "Obtained",
+  "secDexCaughtWild": "Caught in the Wild",
+  "fldBattlePassFile": "Pass Data",
+  "fldBattleTest": "Battle Test",
+  "fldBerry": "Berry",
+  "fldChatterRecording": "Recording (WAV)",
+  "fldChatterRecordingRaw": "Recording (Raw Data)",
+  "fldFashionItem": "Item",
+  "fldFashionNew": "New",
+  "fldFashionOwned": "Owned",
+  "fldFashionEquipped": "Worn",
+  "fldFashionOwnAll": "Own All",
+  "fldGeonetClear": "Clear All",
+  "fldGeonetPoint": "Mark",
+  "fldGeonetSetAll": "Mark All",
+  "fldGeonetSetLegal": "Mark Possible Regions",
+  "fldGlobalFlag": "Registered",
+  "fldUnityTowerFlag": "Unity Tower Visited",
+  "fldUnityTowerFloor": "Floor Unlocked",
+  "fldMemoryLink": "Memory Link",
+  "fldMusicalShow": "Musical",
+  "fldPassDelete": "Delete Pass",
+  "fldPassMoveUp": "Move Up",
+  "fldPassMoveDown": "Move Down",
+  "fldPassUnlockCustom": "Unlock Custom Passes",
+  "fldPassUnlockRental": "Unlock Rental Passes",
+  "fldPlotValue": "Plot Value",
+  "fldPokedexSkin": "Pokédex Skin",
+  "fldPokestarMovie": "Movie",
+  "fldTrainerDefeated": "Defeated",
+  "fldTrainerRematchReady": "Ready for Rematch",
+  "fldTrainersDefeatAll": "Mark All Defeated",
+  "fldTrainersRebattleAll": "Make All Ready for Rematch",
+  "fldWorldTournament": "Tournament",
+  "fldDexMale": "Male",
+  "fldDexFemale": "Female",
+  "fldDexShinyMale": "Shiny Male",
+  "fldDexShinyFemale": "Shiny Female",
+  "fldDexAlphaMale": "Alpha Male",
+  "fldDexAlphaFemale": "Alpha Female",
+  "fldDexShinyAlphaMale": "Shiny Alpha Male",
+  "fldDexShinyAlphaFemale": "Shiny Alpha Female",
+  "fldDexGenderless": "Genderless",
+  "fldDexShiny": "Shiny",
+  "fldDexForm": "Form",
+  "fldDexFormShiny": "Shiny Form",
+  "fldDexFormHeardFlag": "Heard Of",
+  "fldDexFormViewedFlag": "Viewed",
+  "fldDexGenderFirst": "First Gender Seen",
+  "fldDexGenderBoth": "Both Genders Seen",
+  "fldDexForeign": "Registered from Another Game",
+  "fldDexCountSeen": "Times Seen",
+  "fldDexCountObtained": "Times Obtained",
+  "fldDexGigantamaxCaught": "Gigantamax Caught",
+  "fldDexBattled": "Times Battled",
+  "fldDexDisplayForm": "Form Shown",
+  "fldDexDisplayGender": "Gender Shown",
+  "fldDexDisplayShiny": "Show Shiny",
+  "fldDexDisplayDynamax": "Show Dynamax",
+  "fldDexDisplayFemale": "Show Female",
+  "fldDexDisplayAlpha": "Show Alpha",
+  "fldDexDisplayGenderDifferent": "Show Gender Difference",
+  "fldDexState": "Status",
+  "fldDexIsNew": "Marked New",
+  "fldDexSeenAlpha": "Alpha Seen",
+  "fldDexSeenMega": "Mega Evolution Seen",
+  "fldDexHeight": "Height",
+  "fldDexWeight": "Weight",
+  "fldDexMinHeight": "Smallest Height",
+  "fldDexMaxHeight": "Largest Height",
+  "fldDexMinWeight": "Lightest Weight",
+  "fldDexMaxWeight": "Heaviest Weight",
+  "fldDexSizeRecorded": "Recorded",
+  "fldDexResearchLevel": "Research Level",
+  "fldDexResearchComplete": "Research Complete",
+  "fldDexResearchPerfect": "Perfect",
+  "fldDexSolitude": "Solitude Complete",
+  "fldDexReport": "Report to Professor",
+  "fldDexCompleteEntry": "Complete Entry",
+  "fldDexClearEntry": "Clear Entry",
+  "fldDexNotInGame": "Not in This Game's Pokédex",
+  "fldDexGigantamax": "Gigantamax",
+  "fldDexRegionPaldea": "Paldea",
+  "fldDexRegionKitakami": "Kitakami",
+  "fldDexRegionBlueberry": "Blueberry Academy",
+  "optPointNone": "None",
+  "optPointBlue": "Blue",
+  "optPointYellow": "Yellow",
+  "optPointRed": "Red",
+  "optDexStateUnknown": "Unknown",
+  "optDexGenderSame": "No Gender Difference",
+  "formFileEmpty": "Empty",
+  "formExportPicture": "Export PNG",
+  "formImportPicture": "Import PNG",
+  "formExportFile": "Export File",
+  "formImportFile": "Import File",
+  "pokedexDetail": "Details",
+  "workspaceTabLibrary": "Library",
+  "libraryAddFiles": "Add Files",
+  "libraryAddFolder": "Add Folder",
+  "libraryClear": "Clear List",
+  "libraryExportAllBoxes": "Export All Boxes",
+  "librarySearchHint": "Species, nickname, trainer or file",
+  "libraryShinyOnly": "Shiny",
+  "libraryUsableOnly": "Fits This Game",
+  "libraryEmpty": "Add Pokémon files, other saves or a whole folder to search them and copy Pokémon into this save.",
+  "libraryEmptyFiles": "Add Pokémon files or other saves to search them and copy Pokémon into this save.",
+  "libraryNothingToExport": "No Pokémon to export",
+  "libraryAddToBox": "Add to Box",
+  "libraryNotUsable": "Not in This Game",
+  "formActionConfirm": "Run “{action}”? You can undo it afterwards.",
+  "@formActionConfirm": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryExportBox": "Export Box {box}",
+  "@libraryExportBox": {
+    "placeholders": {
+      "box": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryReading": "Reading files… {count}",
+  "@libraryReading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryAdded": "{added} Pokémon added · {skipped} files not recognized",
+  "@libraryAdded": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "saveAndPlayInKinkan": "Save and Play in Kinkan",
+  "errorKinkanNotConnected": "Connect the Kinkan folder in Settings first.",
+  "errorKinkanSaveNotFound": "This game’s save isn’t in the connected Kinkan folder. Save in the game first, then try again.",
+  "createPokemon": "Create Pokémon",
+  "pickFromEncounters": "Choose from Encounters",
+  "forward": "Forward",
+  "close": "Close",
+  "moduleRecentCount": "{count} recent",
+  "@moduleRecentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moduleNoRecent": "No recent saves",
+  "moduleExpandBay": "Expand saves",
+  "moduleCollapseBay": "Collapse",
+  "moduleDropOrPick": "Drop or choose a save file",
+  "moduleChooseFile": "Choose file",
+  "moduleRecentEmptyTitle": "No recent Pokémon saves",
+  "updateCheck": "Check for updates",
+  "updateTitle": "Software Update",
+  "updateChecking": "Checking for updates…",
+  "updateUpToDate": "You are up to date ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Version {version} is available.",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloadInstall": "Download & Install",
+  "updateDownloading": "Downloading update…",
+  "updateOpened": "Installer opened. Follow the prompt to finish updating.",
+  "updateErrorNetwork": "Could not reach the update server. Check your connection and try again.",
+  "updateErrorChecksum": "The downloaded file did not pass verification. Please try again.",
+  "updateErrorInstall": "Could not open the installer. Try downloading again."
+}

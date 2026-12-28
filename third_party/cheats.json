@@ -1,0 +1,7 @@
+{
+  "repo": "https://github.com/libretro/libretro-database",
+  "commit": "78e7c2022fae3416dd02092ebe3c8b317f389998",
+  "license": "CC-BY-SA-4.0",
+  "synced": "2026-12-16",
+  "outputs": ["apps/goldpins/assets/cheats/<system>.index.json.gz", "apps/goldpins/assets/cheats/<system>.bin"]
+}

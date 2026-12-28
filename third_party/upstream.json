@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/kwsch/PKHeX",
+  "commit": "e5ef2d94a8764d789ce2663474e8dfb3b6afa630",
+  "commit_date": "2026-12-01T21:35:56-05:00",
+  "version": "26.10.18",
+  "license": "GPL-3.0-or-later",
+  "target_framework": "net10.0",
+  "dotnet_sdk": "10.0.404",
+  "synced_at": "2026-12-02T09:39:31Z",
+  "tests": {
+    "engine": "passed 11, failed 0, skipped 0",
+    "upstream": "passed 616, failed 0, skipped 1"
+  },
+  "resources": {
+    "core_sha256": "1c80958366be947916f07280d3467e9777fd8712567b4d0de0b52dbeb178e6ad",
+    "species_lines": 1025,
+    "form_lines": 1141,
+    "sprites": 3015
+  }
+}

@@ -1,0 +1,57 @@
+# Build output
+/build/
+build/
+.dart_tool/
+bin/
+obj/
+*.user
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Generated: engine libraries (tool/build_engine.sh), sprites (tool/export_sprites.sh), l10n
+/packages/goldpins_engine/native/
+/apps/goldpins/assets/sprites/
+/apps/goldpins/lib/l10n/app_localizations*.dart
+/docs/store/assets/screenshots/
+
+# IDE local config
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Agent worktrees
+/.claude/worktrees/
+
+# Test data, downloads, user saves
+/tmp/
+/downloads/
+*.sav
+*.dsv
+*.srm
+*.gci
+*.pk[1-7]
+*.pkm
+*.state
+
+# Signing material and secrets
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.jks
+*.keystore
+key.properties
+
+# ROMs
+*.gb
+*.gbc
+*.gba
+*.nds
+*.3ds
+*.cci
+*.cia
+*.iso
+
+# Allow public fixture documentation (real save files are never committed)
+!/fixtures/EXTERNAL_FIXTURES.md

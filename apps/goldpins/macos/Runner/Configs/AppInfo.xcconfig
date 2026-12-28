@@ -1,0 +1,11 @@
+// Application-level settings for the Runner target.
+
+PRODUCT_NAME = Goldpins
+PRODUCT_BUNDLE_IDENTIFIER = com.luckico.goldpins
+PRODUCT_COPYRIGHT = Copyright © 2026 Luckico LLC. Licensed under GPL-3.0-or-later.
+
+// Apple silicon only; the engine library is built for osx-arm64.
+ARCHS = arm64
+
+DEVELOPMENT_TEAM =
+CODE_SIGN_IDENTITY = Apple Development

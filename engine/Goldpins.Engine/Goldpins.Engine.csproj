@@ -1,0 +1,61 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Goldpins.Engine</RootNamespace>
+    <AssemblyName>goldpins_engine</AssemblyName>
+    <Version>0.1.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Upstream code is not ours to fix; its warnings must not fail our build. -->
+    <!-- Trim/AOT warnings come from upstream reflection paths (batch edit, cross-format transfer); they are logged by tool/build_engine.sh. -->
+    <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
+    <ILLinkTreatWarningsAsErrors>false</ILLinkTreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104;IL3053</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(PKHeXRoot)PKHeX.Core/PKHeX.Core.csproj" />
+    <!-- Upstream sprite naming, referenced in place (pure PKHeX.Core logic, no drawing). -->
+    <Compile Include="$(PKHeXRoot)PKHeX.Drawing.PokeSprite/Util/SpriteName.cs" Link="Modules/Pokemon/Upstream/SpriteName.cs" />
+    <InternalsVisibleTo Include="Goldpins.Engine.Tests" />
+    <InternalsVisibleTo Include="Goldpins.SpriteExport" />
+    <!-- Keep upstream metadata: the field editors read and write upstream properties by name (Forms.cs). -->
+    <TrimmerRootAssembly Include="PKHeX.Core" />
+  </ItemGroup>
+
+  <!-- Edition (see SupportedGames.cs): a typo must not quietly build the wrong one. -->
+  <Target Name="GoldpinsCheckEdition" BeforeTargets="CoreCompile" Condition="'$(GoldpinsEdition)' != 'full' And '$(GoldpinsEdition)' != 'store'">
+    <Error Text="GoldpinsEdition must be 'full' or 'store', not '$(GoldpinsEdition)'." />
+  </Target>
+  <ItemGroup Condition="'$(GoldpinsEdition)' == 'store'">
+    <Compile Remove="Modules/Pokemon/BlockNames.g.cs" />
+  </ItemGroup>
+
+  <!-- Android: platform crypto needs JNI_OnLoad (Abi/AndroidJni.cs); 16 KB pages (Google Play); stable soname. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('android'))">
+    <DefineConstants>$(DefineConstants);GOLDPINS_ANDROID</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('android'))">
+    <DirectPInvoke Include="libSystem.Security.Cryptography.Native.Android" />
+    <LinkerArg Include="-Wl,-z,max-page-size=16384" />
+    <LinkerArg Include="-Wl,-soname,libgoldpins_engine.so" />
+  </ItemGroup>
+
+  <!-- Apple: leave room for the bundler to rewrite install names. -->
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('osx')) Or $(RuntimeIdentifier.StartsWith('ios'))">
+    <LinkerArg Include="-Wl,-headerpad_max_install_names" />
+  </ItemGroup>
+
+  <!-- Record the upstream commit in the assembly so sp_version can report it. -->
+  <Target Name="GoldpinsUpstreamCommit" BeforeTargets="GetAssemblyAttributes;CoreGenerateAssemblyInfo">
+    <Exec Command="git -C &quot;$(PKHeXRoot)&quot; rev-parse HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GoldpinsUpstreamCommitValue" />
+    </Exec>
+    <ItemGroup>
+      <AssemblyMetadata Include="UpstreamCommit" Value="$(GoldpinsUpstreamCommitValue)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

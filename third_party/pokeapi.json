@@ -1,0 +1,10 @@
+{
+  "data_repo": "https://github.com/PokeAPI/pokeapi",
+  "data_commit": "5787c890a4d0650e4c624bf1d17e5e7286b4500c",
+  "data_license": "BSD-3-Clause",
+  "sprites_repo": "https://github.com/PokeAPI/sprites",
+  "sprites_commit": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+  "sprites_license": "CC0-1.0 (repository); images © The Pokémon Company",
+  "synced": "2026-12-06",
+  "outputs": ["apps/goldpins/assets/data/moves.json", "apps/goldpins/assets/data/text_<lang>.json", "apps/goldpins/assets/badges/badge_<id>.png"]
+}

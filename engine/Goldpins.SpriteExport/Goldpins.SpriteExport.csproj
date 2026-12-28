@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Goldpins.SpriteExport</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- For upstream's sprite naming and format tables (which images the store edition needs). -->
+    <ProjectReference Include="../Goldpins.Engine/Goldpins.Engine.csproj" />
+    <ProjectReference Include="$(PKHeXRoot)PKHeX.Core/PKHeX.Core.csproj" />
+  </ItemGroup>
+</Project>

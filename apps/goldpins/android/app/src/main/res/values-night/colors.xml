@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Same as the app canvas in lib/src/theme.dart, so launch has no colour jump. -->
+    <color name="launch_canvas">#16171A</color>
+</resources>
