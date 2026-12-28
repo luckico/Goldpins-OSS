@@ -12,8 +12,8 @@ import 'package:path_provider/path_provider.dart';
 /// Store builds (App Store / Google Play) keep this `false` so no network update UI or code is active.
 const bool kDirectUpdateEnabled = bool.fromEnvironment('GOLDPINS_DIRECT_UPDATE', defaultValue: false);
 
-const String kAppVersion = String.fromEnvironment('GOLDPINS_APP_VERSION', defaultValue: '1.0.0');
-const int kAppBuild = int.fromEnvironment('GOLDPINS_APP_BUILD', defaultValue: 4);
+const String kAppVersion = String.fromEnvironment('GOLDPINS_APP_VERSION', defaultValue: '2026.12.1');
+const int kAppBuild = int.fromEnvironment('GOLDPINS_APP_BUILD', defaultValue: 6);
 
 const String kDirectUpdateManifestUrl =
     'https://github.com/luckico/Goldpins-OSS/releases/latest/download/latest.json';
@@ -100,27 +100,14 @@ class UpdateManifest {
   }
 }
 
-/// Returns true when `(remoteVersion, remoteBuild)` is strictly newer than `(currentVersion, currentBuild)`.
+/// Returns true when [remoteBuild] is strictly greater than [currentBuild].
+/// Goldpins compares build numbers only (matching the `year.month.n+build` scheme).
 bool isNewerVersion({
   required String currentVersion,
   required int currentBuild,
   required String remoteVersion,
   required int remoteBuild,
-}) {
-  final cur = _parseSemver(currentVersion);
-  final rem = _parseSemver(remoteVersion);
-  for (var i = 0; i < 3; i++) {
-    if (rem[i] != cur[i]) return rem[i] > cur[i];
-  }
-  return remoteBuild > currentBuild;
-}
-
-List<int> _parseSemver(String v) {
-  final clean = v.split(RegExp(r'[-+]')).first;
-  final parts = clean.split('.');
-  int part(int i) => i < parts.length ? (int.tryParse(parts[i]) ?? 0) : 0;
-  return [part(0), part(1), part(2)];
-}
+}) => remoteBuild > currentBuild;
 
 enum UpdateErrorCode { network, invalidManifest, unsupportedPlatform, checksumMismatch, downloadFailed, installFailed }
 

@@ -8,26 +8,22 @@ import 'package:goldpins/src/direct_update.dart';
 
 void main() {
   group('isNewerVersion', () {
-    test('compares semver then build number', () {
+    test('compares build numbers only', () {
       expect(
-        isNewerVersion(currentVersion: '1.0.0', currentBuild: 4, remoteVersion: '1.0.0', remoteBuild: 4),
+        isNewerVersion(currentVersion: '2026.12.1', currentBuild: 6, remoteVersion: '2026.12.1', remoteBuild: 6),
         isFalse,
       );
       expect(
-        isNewerVersion(currentVersion: '1.0.0', currentBuild: 4, remoteVersion: '1.0.0', remoteBuild: 5),
+        isNewerVersion(currentVersion: '2026.12.1', currentBuild: 6, remoteVersion: '2026.12.2', remoteBuild: 7),
         isTrue,
       );
       expect(
-        isNewerVersion(currentVersion: '1.0.0', currentBuild: 99, remoteVersion: '1.0.1', remoteBuild: 1),
+        isNewerVersion(currentVersion: '1.0.0', currentBuild: 5, remoteVersion: '2026.12.1', remoteBuild: 6),
         isTrue,
       );
       expect(
-        isNewerVersion(currentVersion: '1.2.0', currentBuild: 1, remoteVersion: '1.1.9', remoteBuild: 99),
+        isNewerVersion(currentVersion: '2026.12.1', currentBuild: 6, remoteVersion: '2027.1.1', remoteBuild: 5),
         isFalse,
-      );
-      expect(
-        isNewerVersion(currentVersion: '1.0.0', currentBuild: 1, remoteVersion: '2.0.0', remoteBuild: 1),
-        isTrue,
       );
     });
   });
