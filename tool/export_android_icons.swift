@@ -58,9 +58,9 @@ func renderFullBleed(size: Int) -> CGImage {
     return ctx.makeImage()!
 }
 
-/// Adaptive icon foreground (108dp canvas, 72dp visible viewport):
-/// Places the full-bleed master centered at 74% of the 108dp canvas with a soft radial fade
-/// at its outer margin so it blends seamlessly over ic_launcher_background.xml with zero square seam.
+/// Adaptive icon foreground (108dp canvas, 72dp visible viewport, 66dp circular safe zone):
+/// Places the master centered at 62% of the 108dp canvas (~44dp cartridge subject, corners inside
+/// the 33dp safe-zone radius) with a soft radial fade over ic_launcher_background.xml.
 func renderAdaptiveForeground(size: Int) -> CGImage {
     let s = CGFloat(size)
     // Build a smooth radial grayscale mask (white inside safe zone, fading cleanly to black at outer edge).
@@ -74,16 +74,16 @@ func renderAdaptiveForeground(size: Int) -> CGImage {
     let maskGrad = CGGradient(
         colorSpace: gray,
         colorComponents: [1.0, 1.0, 1.0, 1.0, 0.0, 1.0],
-        locations: [0.0, 0.72, 1.0],
+        locations: [0.0, 0.62, 1.0],
         count: 3
     )!
     let center = CGPoint(x: s / 2, y: s / 2)
-    maskCtx.drawRadialGradient(maskGrad, startCenter: center, startRadius: 0, endCenter: center, endRadius: s * 0.44, options: [])
+    maskCtx.drawRadialGradient(maskGrad, startCenter: center, startRadius: 0, endCenter: center, endRadius: s * 0.36, options: [])
     let maskImg = maskCtx.makeImage()!
 
     let ctx = makeContext(size, size)
     ctx.clip(to: CGRect(x: 0, y: 0, width: size, height: size), mask: maskImg)
-    let inner = s * 0.76
+    let inner = s * 0.62
     let offset = (s - inner) / 2
     ctx.draw(master, in: CGRect(x: offset, y: offset, width: inner, height: inner))
     return ctx.makeImage()!

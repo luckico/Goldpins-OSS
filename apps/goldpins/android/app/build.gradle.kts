@@ -100,7 +100,9 @@ android {
 
     val isDirectRelease = (project.findProperty("directRelease") as? String)?.equals("true", ignoreCase = true) == true
     if (isDirectRelease) {
-        sourceSets.getByName("main") {
+        // Attach to `release` sourceSet so AGP merges src/direct/AndroidManifest.xml
+        // ON TOP OF src/main/AndroidManifest.xml rather than replacing it.
+        sourceSets.getByName("release") {
             manifest.srcFile("src/direct/AndroidManifest.xml")
             res.srcDir("src/direct/res")
         }
