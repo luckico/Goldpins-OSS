@@ -10,9 +10,11 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import 'controls.dart';
+import 'export_file.dart';
 import 'form_view.dart';
 import 'industrial.dart';
 import 'session.dart';
+import 'store/safe_write.dart';
 import 'game_data.dart';
 import 'pickers.dart';
 import 'pokemon_colors.dart';
@@ -335,12 +337,10 @@ class _PokemonEditorPaneState extends State<PokemonEditorPane> {
       final res = await widget.controller.exportPkmFile(widget.at);
       final name = res['file_name'] as String? ?? 'pokemon.pk';
       final bytes = base64Decode(res['data'] as String);
-      final loc = await getSaveLocation(suggestedName: name);
-      if (loc == null || !mounted) return;
-      await XFile.fromData(bytes).saveTo(loc.path);
-      widget.controller.reportExported();
-    } on Exception catch (e) {
+      if (await exportBytes(name, bytes)) widget.controller.reportExported();
+    } on Object catch (e) {
       debugPrint('export pkm file failed: ${e.runtimeType}');
+      widget.controller.reportError(StoreErrorCode.writeFailed);
     }
   }
 

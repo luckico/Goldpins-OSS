@@ -24,10 +24,11 @@ import kotlinx.coroutines.withContext
  * Saves sent with "Open with" arrive as view intents and open the same way (F-01).
  */
 class GoldpinsPlatformPlugin : FlutterPlugin, ActivityAware, PluginRegistry.ActivityResultListener,
-    PluginRegistry.NewIntentListener, LinkHostApi, IncomingFilesHostApi {
+    PluginRegistry.NewIntentListener, LinkHostApi, IncomingFilesHostApi, ExportHostApi {
     private lateinit var context: Context
     private var activity: ActivityPluginBinding? = null
     private var pendingPick: CompletableDeferred<Uri?>? = null
+    private var pendingExport: CompletableDeferred<Uri?>? = null
     private val incoming = mutableListOf<IncomingFile>()
     private var flutterApi: IncomingFilesFlutterApi? = null
 
@@ -37,12 +38,14 @@ class GoldpinsPlatformPlugin : FlutterPlugin, ActivityAware, PluginRegistry.Acti
         context = binding.applicationContext
         LinkHostApi.setUp(binding.binaryMessenger, this)
         IncomingFilesHostApi.setUp(binding.binaryMessenger, this)
+        ExportHostApi.setUp(binding.binaryMessenger, this)
         flutterApi = IncomingFilesFlutterApi(binding.binaryMessenger)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         LinkHostApi.setUp(binding.binaryMessenger, null)
         IncomingFilesHostApi.setUp(binding.binaryMessenger, null)
+        ExportHostApi.setUp(binding.binaryMessenger, null)
         flutterApi = null
     }
 
@@ -93,9 +96,11 @@ class GoldpinsPlatformPlugin : FlutterPlugin, ActivityAware, PluginRegistry.Acti
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        if (requestCode != PICK_DOCUMENT) return false
-        val d = pendingPick ?: return true
-        pendingPick = null
+        val d = when (requestCode) {
+            PICK_DOCUMENT -> pendingPick.also { pendingPick = null }
+            CREATE_DOCUMENT -> pendingExport.also { pendingExport = null }
+            else -> return false
+        } ?: return true
         d.complete(if (resultCode == Activity.RESULT_OK) data?.data else null)
         return true
     }
@@ -162,6 +167,23 @@ class GoldpinsPlatformPlugin : FlutterPlugin, ActivityAware, PluginRegistry.Acti
         }
     }
 
+    // ---- Export (save a new file) ----
+
+    override suspend fun exportFile(name: String, bytes: ByteArray): Boolean {
+        val act = activity?.activity ?: throw FlutterError("export_failed", "no activity")
+        pendingExport?.complete(null)
+        val result = CompletableDeferred<Uri?>()
+        pendingExport = result
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/octet-stream")
+            .putExtra(Intent.EXTRA_TITLE, name)
+        act.startActivityForResult(intent, CREATE_DOCUMENT)
+        val uri = result.await() ?: return false
+        writeDocument(uri.toString(), bytes)
+        return true
+    }
+
     private fun displayName(uri: Uri): String {
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) {
@@ -174,6 +196,7 @@ class GoldpinsPlatformPlugin : FlutterPlugin, ActivityAware, PluginRegistry.Acti
 
     private companion object {
         const val PICK_DOCUMENT = 0x5370
+        const val CREATE_DOCUMENT = 0x5371
         const val RW = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     }
 }

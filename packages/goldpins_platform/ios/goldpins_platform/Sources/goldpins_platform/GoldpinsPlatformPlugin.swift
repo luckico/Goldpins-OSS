@@ -7,9 +7,10 @@ import UniformTypeIdentifiers
 /// so the file stays reachable (technical design §6.7). The Kinkan folder link is not implemented (LINK-S6).
 /// Saves sent with "Open in Goldpins" open in place as well (F-01).
 public class GoldpinsPlatformPlugin: NSObject, FlutterPlugin, LinkHostApi, UIDocumentPickerDelegate,
-  IncomingFilesHostApi, FlutterSceneLifeCycleDelegate, UIDropInteractionDelegate
+  IncomingFilesHostApi, ExportHostApi, FlutterSceneLifeCycleDelegate, UIDropInteractionDelegate
 {
   private var pendingPick: CheckedContinuation<URL?, Never>?
+  private weak var pendingPicker: UIDocumentPickerViewController?
   private var incoming: [IncomingFile] = []
   private var flutterApi: IncomingFilesFlutterApi?
   private weak var dropTargetView: UIView?
@@ -18,6 +19,7 @@ public class GoldpinsPlatformPlugin: NSObject, FlutterPlugin, LinkHostApi, UIDoc
     let plugin = GoldpinsPlatformPlugin()
     LinkHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: plugin)
     IncomingFilesHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: plugin)
+    ExportHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: plugin)
     plugin.flutterApi = IncomingFilesFlutterApi(binaryMessenger: registrar.messenger())
     registrar.addSceneDelegate(plugin)
     Task { @MainActor in plugin.attachDropInteraction() }
@@ -150,15 +152,9 @@ public class GoldpinsPlatformPlugin: NSObject, FlutterPlugin, LinkHostApi, UIDoc
   @MainActor
   func pickDocument() async throws -> PickedDocument? {
     guard let presenter = Self.topViewController() else { return nil }
-    pendingPick?.resume(returning: nil)
     let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
-    picker.delegate = self
     picker.allowsMultipleSelection = false
-    let picked: URL? = await withCheckedContinuation { c in
-      pendingPick = c
-      presenter.present(picker, animated: true)
-    }
-    guard let url = picked else { return nil }
+    guard let url = await present(picker, from: presenter) else { return nil }
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
     let bookmark = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
@@ -167,14 +163,49 @@ public class GoldpinsPlatformPlugin: NSObject, FlutterPlugin, LinkHostApi, UIDoc
     return PickedDocument(id: id, name: url.lastPathComponent)
   }
 
-  public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-    pendingPick?.resume(returning: urls.first)
+  // MARK: Export (save a new file)
+
+  @MainActor
+  func exportFile(name: String, bytes: FlutterStandardTypedData) async throws -> Bool {
+    guard let presenter = Self.topViewController() else {
+      throw PigeonError(code: "export_failed", message: nil, details: nil)
+    }
+    let dir = FileManager.default.temporaryDirectory
+      .appendingPathComponent("goldpins-export-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let file = dir.appendingPathComponent((name as NSString).lastPathComponent)
+    try bytes.data.write(to: file)
+    let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+    return await present(picker, from: presenter) != nil
+  }
+
+  @MainActor
+  private func present(_ picker: UIDocumentPickerViewController, from presenter: UIViewController) async -> URL? {
+    // Only one picker at a time; a newer request cancels the older one.
+    finishPick(nil)
+    picker.delegate = self
+    return await withCheckedContinuation { c in
+      pendingPick = c
+      pendingPicker = picker
+      presenter.present(picker, animated: true)
+    }
+  }
+
+  private func finishPick(_ url: URL?) {
+    pendingPick?.resume(returning: url)
     pendingPick = nil
+    pendingPicker = nil
+  }
+
+  public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    guard controller === pendingPicker else { return }
+    finishPick(urls.first)
   }
 
   public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-    pendingPick?.resume(returning: nil)
-    pendingPick = nil
+    guard controller === pendingPicker else { return }
+    finishPick(nil)
   }
 
   func readDocument(id: String) async throws -> FlutterStandardTypedData {

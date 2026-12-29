@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import 'backups_dialog.dart';
 import 'cheats/cheats_view.dart';
 import 'controls.dart';
+import 'export_file.dart';
 import 'editor.dart';
 import 'entry_dialog.dart';
 import 'game_theme.dart';
@@ -506,11 +507,8 @@ class _HomePageState extends State<HomePage> {
         ? '${src.displayName}.zip'
         : src?.displayName;
     try {
-      final loc = await getSaveLocation(suggestedName: suggested);
-      if (loc == null) return;
-      await XFile.fromData(bytes).saveTo(loc.path);
-      _c.reportExported();
-    } on Exception catch (e) {
+      if (await exportBytes(suggested, bytes)) _c.reportExported();
+    } on Object catch (e) {
       debugPrint('export failed: ${e.runtimeType}');
       _c.reportError(StoreErrorCode.writeFailed);
     }
@@ -520,11 +518,8 @@ class _HomePageState extends State<HomePage> {
     final bytes = _c.backupPackage();
     if (bytes == null) return;
     try {
-      final loc = await getSaveLocation(suggestedName: '${_c.source?.displayName ?? 'save'}.zip');
-      if (loc == null) return;
-      await XFile.fromData(bytes).saveTo(loc.path);
-      _c.reportExported();
-    } on Exception catch (e) {
+      if (await exportBytes('${_c.source?.displayName ?? 'save'}.zip', bytes)) _c.reportExported();
+    } on Object catch (e) {
       debugPrint('export failed: ${e.runtimeType}');
       _c.reportError(StoreErrorCode.writeFailed);
     }

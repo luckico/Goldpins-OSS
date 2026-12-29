@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import 'controls.dart';
+import 'export_file.dart';
 import 'form_labels.dart';
 import 'icons.dart';
 import 'theme.dart';
@@ -223,11 +224,10 @@ class _FormFileRowState extends State<FormFileRow> {
         bytes = base64Decode(res['data'] as String);
         name = _fileName(res['extension'] as String? ?? widget.file.extension);
       }
-      final loc = await getSaveLocation(suggestedName: name);
-      if (loc == null) return;
-      await XFile.fromData(bytes).saveTo(loc.path);
+      await exportBytes(name, bytes);
     } on Object catch (e) {
       debugPrint('file export failed: ${e.runtimeType}');
+      if (mounted) showGoldpinsToast(context, AppLocalizations.of(context).errorWriteFailed, isError: true);
     }
   }
 

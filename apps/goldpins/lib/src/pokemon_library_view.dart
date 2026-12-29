@@ -8,8 +8,10 @@ import 'package:path/path.dart' as p;
 
 import '../l10n/app_localizations.dart';
 import 'controls.dart';
+import 'export_file.dart';
 import 'icons.dart';
 import 'session.dart';
+import 'store/safe_write.dart';
 import 'store/zip_writer.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -146,12 +148,10 @@ class _PokemonLibraryViewState extends State<PokemonLibraryView> {
         zip.add(name, data);
       }
       final base = p.basenameWithoutExtension(c.source?.displayName ?? 'Boxes');
-      final loc = await getSaveLocation(suggestedName: all ? '$base.zip' : '$base ${widget.currentBox + 1}.zip');
-      if (loc == null) return;
-      await XFile.fromData(zip.finish()).saveTo(loc.path);
-      c.reportExported();
+      if (await exportBytes(all ? '$base.zip' : '$base ${widget.currentBox + 1}.zip', zip.finish())) c.reportExported();
     } on Object catch (e) {
       debugPrint('box export failed: ${e.runtimeType}');
+      c.reportError(StoreErrorCode.writeFailed);
     }
   }
 
