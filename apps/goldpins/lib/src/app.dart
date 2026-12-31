@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:io' show Platform;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -74,7 +76,7 @@ class GoldpinsApp extends StatelessWidget {
                     fontSize: 13.5,
                     color: palette.ink,
                     decoration: TextDecoration.none,
-                    fontFamilyFallback: const ['.AppleSystemUIFont', 'SF Pro Text', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    fontFamilyFallback: _fontFallbackFor(Localizations.maybeLocaleOf(context) ?? locale),
                   ),
                   child: DefaultSelectionStyle(
                     cursorColor: palette.accent,
@@ -97,6 +99,25 @@ class GoldpinsApp extends StatelessWidget {
     if (lc == null) return buildApp(null, AppAppearance.system);
     return ListenableBuilder(listenable: lc, builder: (_, _) => buildApp(lc.locale, lc.appearance));
   }
+}
+
+List<String> _fontFallbackFor(Locale? locale) {
+  if (!Platform.isWindows) {
+    return const ['.AppleSystemUIFont', 'SF Pro Text', 'Segoe UI', 'Roboto', 'sans-serif'];
+  }
+  if (locale?.languageCode == 'zh') {
+    if (locale?.scriptCode == 'Hant') {
+      return const ['Segoe UI', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Microsoft YaHei UI', 'sans-serif'];
+    }
+    return const ['Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'sans-serif'];
+  }
+  if (locale?.languageCode == 'ja') {
+    return const ['Segoe UI', 'Yu Gothic UI', 'Meiryo UI', 'Microsoft YaHei UI', 'sans-serif'];
+  }
+  if (locale?.languageCode == 'ko') {
+    return const ['Segoe UI', 'Malgun Gothic', 'Microsoft YaHei UI', 'sans-serif'];
+  }
+  return const ['Segoe UI', 'Microsoft YaHei UI', 'Microsoft JhengHei UI', 'Yu Gothic UI', 'Malgun Gothic', 'sans-serif'];
 }
 
 class _IntlDateDelegate extends LocalizationsDelegate<void> {

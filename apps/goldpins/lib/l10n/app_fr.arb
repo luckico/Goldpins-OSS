@@ -690,6 +690,7 @@
   "moduleChooseFile": "Choisir un fichier",
   "moduleRecentEmptyTitle": "Aucune sauvegarde Pokémon récente",
   "updateCheck": "Rechercher des mises à jour",
+  "updateAutoCheck": "Rechercher automatiquement les mises à jour au démarrage",
   "updateTitle": "Mise à jour logicielle",
   "updateChecking": "Recherche de mises à jour…",
   "updateUpToDate": "Vous disposez de la dernière version ({version}).",
@@ -699,5 +700,7 @@
   "updateOpened": "Installateur ouvert. Suivez les instructions pour terminer.",
   "updateErrorNetwork": "Impossible de joindre le serveur de mise à jour. Vérifiez votre connexion et réessayez.",
   "updateErrorChecksum": "Le fichier téléchargé n’a pas pu être vérifié. Veuillez réessayer.",
-  "updateErrorInstall": "Impossible d’ouvrir l’installateur. Essayez de le télécharger à nouveau."
+  "updateErrorInstall": "Impossible d’ouvrir l’installateur. Essayez de le télécharger à nouveau.",
+  "updatePortableHint": "Le mode portable est actif. Téléchargez le ZIP portable depuis la page des versions et remplacez les fichiers de ce dossier pour conserver vos réglages.",
+  "updateOpenReleasePage": "Ouvrir la page des versions"
 }

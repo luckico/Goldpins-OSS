@@ -690,6 +690,7 @@
   "moduleChooseFile": "選擇檔案",
   "moduleRecentEmptyTitle": "暫無最近開啟的寶可夢存檔",
   "updateCheck": "檢查更新",
+  "updateAutoCheck": "啟動時自動檢查更新",
   "updateTitle": "軟體更新",
   "updateChecking": "正在檢查更新…",
   "updateUpToDate": "已是最新版本（{version}）。",
@@ -699,5 +700,7 @@
   "updateOpened": "已開啟安裝檔，請依提示完成更新。",
   "updateErrorNetwork": "無法連線至更新伺服器，請檢查網路後重試。",
   "updateErrorChecksum": "下載檔案驗證未通過，請重試。",
-  "updateErrorInstall": "無法開啟安裝檔，請重新下載。"
+  "updateErrorInstall": "無法開啟安裝檔，請重新下載。",
+  "updatePortableHint": "目前為可攜模式。請前往發布頁面下載可攜版 ZIP 並覆蓋目前資料夾中的檔案，以保留你的設定。",
+  "updateOpenReleasePage": "開啟發布頁面"
 }

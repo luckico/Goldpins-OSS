@@ -2077,13 +2077,16 @@ class GoldpinsSelect<T> extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final box = context.findRenderObject()! as RenderBox;
     final origin = box.localToGlobal(Offset(0, box.size.height + 4));
-    final picked = await showGoldpinsMenu<T>(
+    final picked = await showGoldpinsMenu<int>(
       context: context,
       anchor: origin,
       width: box.size.width,
-      items: [for (final (v, label) in options) GoldpinsMenuItem(value: v, label: label, selected: v == value)],
+      items: [
+        for (var i = 0; i < options.length; i++)
+          GoldpinsMenuItem(value: i, label: options[i].$2, selected: options[i].$1 == value),
+      ],
     );
-    if (picked != null && picked != value) onChanged(picked);
+    if (picked != null && options[picked].$1 != value) onChanged(options[picked].$1);
   }
 
   @override

@@ -15,6 +15,7 @@ import 'package:goldpins/src/locale_controller.dart';
 import 'package:goldpins/src/messages.dart';
 import 'package:goldpins/src/icons.dart';
 import 'package:goldpins/src/session.dart';
+import 'package:goldpins/src/theme.dart';
 import 'package:goldpins/src/store/kinkan.dart';
 import 'package:goldpins/src/store/recent_files.dart';
 import 'package:goldpins/src/store/safe_write.dart';
@@ -268,6 +269,35 @@ void main() {
     await tester.runAsync(() => lc.setLocale(const Locale('it')));
     await tester.pumpAndSettle();
     expect(find.text(AppLocalizationsIt().openSave), findsOneWidget);
+  });
+
+  testWidgets('GoldpinsSelect invokes onChanged when selecting a null option', (tester) async {
+    String? selected = 'zh';
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFFFFFFFF),
+        builder: (_, child) => GoldpinsTheme(palette: GoldpinsPalette.light, child: child!),
+        home: StatefulBuilder(
+          builder: (context, setState) => Center(
+            child: GoldpinsSelect<String?>(
+              value: selected,
+              options: const [(null, 'Follow system'), ('zh', '简体中文'), ('en', 'English')],
+              onChanged: (v) => setState(() => selected = v),
+            ),
+          ),
+        ),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('简体中文'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Follow system'));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
   });
 
   testWidgets('header status icon lists notices and errors in a popover without shifting content', (tester) async {

@@ -690,6 +690,7 @@
   "moduleChooseFile": "选择文件",
   "moduleRecentEmptyTitle": "暂无最近打开的宝可梦存档",
   "updateCheck": "检查更新",
+  "updateAutoCheck": "启动时自动检查更新",
   "updateTitle": "软件更新",
   "updateChecking": "正在检查更新…",
   "updateUpToDate": "已是最新版本（{version}）。",
@@ -699,5 +700,7 @@
   "updateOpened": "已打开安装包，按提示完成更新。",
   "updateErrorNetwork": "无法连接更新服务器，请检查网络后重试。",
   "updateErrorChecksum": "下载文件校验未通过，请重试。",
-  "updateErrorInstall": "无法打开安装包，请重新下载。"
+  "updateErrorInstall": "无法打开安装包，请重新下载。",
+  "updatePortableHint": "当前为便携模式。请前往发布页下载便携版 ZIP 并覆盖当前目录中的文件，以保留你的设置。",
+  "updateOpenReleasePage": "打开发布页"
 }

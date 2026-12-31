@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds the Windows x64 full-edition portable ZIP and Inno Setup installer on
+# GitHub Actions, uploads both artifacts to the GitHub Release, and merges the
+# windows-x64 entry into latest.json while preserving other platform entries.
+name: Build Windows Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach artifacts to (e.g. v2026.12.1-9)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          if (-not $env:RELEASE_TAG) {
+            throw "Release tag could not be determined."
+          }
+          Write-Host "Target release tag: $env:RELEASE_TAG"
+
+      - name: Checkout source at release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          submodules: true
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          cache: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ensure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          $found = $false
+          foreach ($candidate in @(
+            (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue),
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          )) {
+            if ($candidate -and (Test-Path $candidate)) {
+              Write-Host "Found Inno Setup: $candidate"
+              $found = $true
+              break
+            }
+          }
+          if (-not $found) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build Windows portable ZIP and installer
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tool\build_windows_portable.ps1 -Edition full
+
+      - name: Run Flutter analyze and tests
+        shell: pwsh
+        working-directory: apps/goldpins
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Upload Windows artifacts and update latest.json
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          RAW_VERSION="$(awk '/^version:/ { print $2; exit }' apps/goldpins/pubspec.yaml | tr -d '\r')"
+          VER_NAME="${RAW_VERSION%%+*}"
+          BUILD_NUM="${RAW_VERSION##*+}"
+          if [[ "$BUILD_NUM" == "$RAW_VERSION" ]]; then
+            BUILD_NUM="1"
+          fi
+
+          ZIP_PATH="build/direct/Goldpins-${VER_NAME}-windows-x64.zip"
+          SETUP_PATH="build/direct/Goldpins-${VER_NAME}-windows-x64-setup.exe"
+          test -f "$ZIP_PATH"
+          test -f "$SETUP_PATH"
+
+          gh release upload "$RELEASE_TAG" "$SETUP_PATH" "$ZIP_PATH" --clobber
+
+          MANIFEST_PATH="build/direct/latest.json"
+          rm -f "$MANIFEST_PATH"
+          gh release download "$RELEASE_TAG" --pattern "latest.json" --dir "build/direct" 2>/dev/null || true
+
+          python - "$MANIFEST_PATH" "$SETUP_PATH" "$VER_NAME" "$BUILD_NUM" "$RELEASE_TAG" "$GITHUB_REPOSITORY" <<'PY'
+          import hashlib, json, pathlib, sys
+
+          manifest_path = pathlib.Path(sys.argv[1])
+          setup_path = pathlib.Path(sys.argv[2])
+          ver_name, build_num, tag, repo = sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6]
+
+          if manifest_path.is_file():
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          else:
+              manifest = {
+                  "version": ver_name,
+                  "build": build_num,
+                  "releaseUrl": f"https://github.com/{repo}/releases/tag/{tag}",
+                  "assets": {},
+              }
+
+          manifest["version"] = ver_name
+          manifest["build"] = build_num
+          manifest["releaseUrl"] = f"https://github.com/{repo}/releases/tag/{tag}"
+          assets = manifest.setdefault("assets", {})
+
+          h = hashlib.sha256()
+          with setup_path.open("rb") as f:
+              for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                  h.update(chunk)
+
+          assets["windows-x64"] = {
+              "url": f"https://github.com/{repo}/releases/download/{tag}/{setup_path.name}",
+              "sha256": h.hexdigest(),
+              "size": setup_path.stat().st_size,
+          }
+
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print("Updated latest.json assets:", ", ".join(sorted(assets.keys())))
+          PY
+
+          gh release upload "$RELEASE_TAG" "$MANIFEST_PATH" --clobber

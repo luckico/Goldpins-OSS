@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/widgets.dart';
+
+import 'export_file.dart';
 import 'package:path/path.dart' as p;
 
 import '../l10n/app_localizations.dart';
@@ -62,8 +64,7 @@ class _GiftsWorkspaceViewState extends State<GiftsWorkspaceView> {
   }
 
   Future<void> _importGift(int index) async {
-    const anyFile = XTypeGroup(label: 'Mystery Gift', uniformTypeIdentifiers: ['public.data'], mimeTypes: ['*/*']);
-    final file = await openFile(acceptedTypeGroups: const [anyFile]);
+    final file = await openFile(acceptedTypeGroups: anyFileTypeGroups('Mystery Gift'));
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     final ext = p.extension(file.name);

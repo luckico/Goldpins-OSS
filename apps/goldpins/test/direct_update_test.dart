@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goldpins/src/direct_update.dart';
+import 'package:goldpins/src/locale_controller.dart';
 
 void main() {
   group('isNewerVersion', () {
@@ -47,15 +48,21 @@ void main() {
             'sha256': validSha,
             'size': 5678,
           },
+          'windows-x64': {
+            'url': 'https://github.com/luckico/Goldpins-OSS/releases/download/v1.1.0-5/Goldpins-1.1.0-windows-x64-setup.exe',
+            'sha256': validSha,
+            'size': 9012,
+          },
         },
       });
       final m = UpdateManifest.tryParseJson(json);
       expect(m, isNotNull);
       expect(m!.version, '1.1.0');
       expect(m.build, 5);
-      expect(m.assetForPlatform(isMacOS: true, isAndroid: false)?.sha256, validSha);
-      expect(m.assetForPlatform(isMacOS: false, isAndroid: true)?.size, 5678);
-      expect(m.assetForPlatform(isMacOS: false, isAndroid: false), isNull);
+      expect(m.assetForPlatform(isMacOS: true, isAndroid: false, isWindows: false)?.sha256, validSha);
+      expect(m.assetForPlatform(isMacOS: false, isAndroid: true, isWindows: false)?.size, 5678);
+      expect(m.assetForPlatform(isMacOS: false, isAndroid: false, isWindows: true)?.size, 9012);
+      expect(m.assetForPlatform(isMacOS: false, isAndroid: false, isWindows: false), isNull);
     });
 
     test('rejects insecure URL or invalid checksum', () {
@@ -189,5 +196,52 @@ void main() {
       final part = File('${verified.path}.part');
       expect(await part.exists(), isFalse);
     });
+  });
+
+  test('DirectUpdateService blocks silent installer in portable mode and opens release page', () async {
+    var installerCalled = false;
+    Uri? openedUrl;
+    final service = DirectUpdateService(
+      currentVersion: '2026.12.1',
+      currentBuild: 8,
+      isPortableMode: true,
+      installerOpener: (_) async {
+        installerCalled = true;
+        return true;
+      },
+      urlOpener: (url) async {
+        openedUrl = url;
+        return true;
+      },
+    );
+
+    expect(await service.openInstaller(File('Goldpins-setup.exe')), isFalse);
+    expect(installerCalled, isFalse);
+
+    final custom = Uri.parse('https://github.com/luckico/Goldpins-OSS/releases/tag/v2026.12.1-9');
+    expect(await service.openReleasePage(custom), isTrue);
+    expect(openedUrl, custom);
+
+    expect(await service.openReleasePage(null), isTrue);
+    expect(openedUrl, DirectUpdateService.defaultReleasePageUrl);
+  });
+
+  test('AppLocaleController persists autoCheckUpdates (default false)', () async {
+    final tmp = await Directory.systemTemp.createTemp('goldpins-settings-test-');
+    try {
+      final file = File('${tmp.path}/settings.json');
+      final initial = await AppLocaleController.load(storageFile: file);
+      expect(initial.autoCheckUpdates, isFalse);
+
+      await initial.setAutoCheckUpdates(true);
+      final reloaded = await AppLocaleController.load(storageFile: file);
+      expect(reloaded.autoCheckUpdates, isTrue);
+
+      await reloaded.setAutoCheckUpdates(false);
+      final reverted = await AppLocaleController.load(storageFile: file);
+      expect(reverted.autoCheckUpdates, isFalse);
+    } finally {
+      await tmp.delete(recursive: true);
+    }
   });
 }

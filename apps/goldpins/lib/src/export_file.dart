@@ -17,6 +17,13 @@ Future<bool> exportBytes(String? name, Uint8List bytes) async {
   return true;
 }
 
+/// Accepted type groups for picking any file (including extensionless saves such as `main`).
+/// Windows `file_selector` throws [ArgumentError] when `extensions` is empty while other
+/// platform filters are set, so Windows passes an empty list to allow all files.
+List<XTypeGroup> anyFileTypeGroups(String label) => Platform.isWindows
+    ? const []
+    : [XTypeGroup(label: label, uniformTypeIdentifiers: const ['public.data'], mimeTypes: const ['*/*'])];
+
 /// Lets widget tests exercise the iOS and Android path on the host.
 @visibleForTesting
 bool debugForceMobileExport = false;

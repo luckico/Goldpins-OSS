@@ -15,7 +15,7 @@ import 'src/probe.dart';
 import 'src/session.dart';
 import 'src/store/document_store.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
   registerLicenses();
@@ -46,7 +46,9 @@ Future<void> main() async {
     controller.backupKeep = localeController.backupKeep;
     _syncWindowAppearance(localeController.appearance);
   });
-  final incoming = PlatformIncomingFiles(IncomingFilesHostApi());
+  final IncomingFiles incoming = Platform.isWindows
+      ? WindowsIncomingFiles(initialArgs: args)
+      : PlatformIncomingFiles(IncomingFilesHostApi());
   runApp(GoldpinsApp(controller: controller, localeController: localeController, incoming: incoming));
   if (probeEnabled) runProbe(launch.elapsed);
 }
@@ -70,6 +72,6 @@ class _BookmarkFileAccess implements FileAccess {
 const _windowChannel = MethodChannel('com.luckico.goldpins/window');
 
 void _syncWindowAppearance(AppAppearance appearance) {
-  if (!Platform.isMacOS && !Platform.isIOS) return;
+  if (!Platform.isMacOS && !Platform.isIOS && !Platform.isWindows) return;
   _windowChannel.invokeMethod<void>('setAppearance', appearance.name).catchError((_) {});
 }

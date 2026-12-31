@@ -14,6 +14,7 @@ import 'pickers.dart';
 import 'pokemon_colors.dart';
 import 'records_view.dart' show NumberField;
 import 'session.dart';
+import 'sprite_pack.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -1072,8 +1073,8 @@ class _RibbonGrid extends StatelessWidget {
                   builder: (context) {
                     final on = c.valueOf(f) == true;
                     final changed = c.pending.containsKey(f.key);
-                    final image = Image.asset(
-                      'assets/sprites/${f.sprite}.png',
+                    final image = Image(
+                      image: SpritePackImage(f.sprite!),
                       width: 36,
                       height: 36,
                       fit: BoxFit.contain,

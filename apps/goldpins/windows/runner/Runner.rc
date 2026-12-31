@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.luckico" "\0"
-            VALUE "FileDescription", "goldpins" "\0"
+            VALUE "CompanyName", "Luckico" "\0"
+            VALUE "FileDescription", "Goldpins" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "goldpins" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.luckico. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Luckico. Licensed under GPL-3.0-or-later." "\0"
             VALUE "OriginalFilename", "goldpins.exe" "\0"
-            VALUE "ProductName", "goldpins" "\0"
+            VALUE "ProductName", "Goldpins" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

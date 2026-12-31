@@ -345,8 +345,7 @@ class _PokemonEditorPaneState extends State<PokemonEditorPane> {
   }
 
   Future<void> _importPkmFile() async {
-    const anyFile = XTypeGroup(label: 'Pokémon', uniformTypeIdentifiers: ['public.data'], mimeTypes: ['*/*']);
-    final file = await openFile(acceptedTypeGroups: const [anyFile]);
+    final file = await openFile(acceptedTypeGroups: anyFileTypeGroups('Pokémon'));
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     if (!mounted) return;

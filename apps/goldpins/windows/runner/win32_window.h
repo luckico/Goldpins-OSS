@@ -55,6 +55,11 @@ class Win32Window {
   // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
+  enum class AppearanceMode { kSystem, kLight, kDark };
+
+  // Updates the title bar appearance to follow the system or an explicit mode.
+  void SetAppearanceMode(AppearanceMode mode);
+
  protected:
   // Processes and route salient window messages for mouse handling,
   // size change and DPI. Delegates handling of these to member overloads that
@@ -87,8 +92,10 @@ class Win32Window {
   // Retrieves a class instance pointer for |window|
   static Win32Window* GetThisFromHandle(HWND const window) noexcept;
 
-  // Update the window frame's theme to match the system theme.
-  static void UpdateTheme(HWND const window);
+  // Update the window frame's theme to match the active appearance mode.
+  void UpdateTheme(HWND const window);
+
+  AppearanceMode appearance_mode_ = AppearanceMode::kSystem;
 
   bool quit_on_close_ = false;
 

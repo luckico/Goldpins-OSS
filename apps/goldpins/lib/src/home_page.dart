@@ -10,6 +10,8 @@ import '../l10n/app_localizations.dart';
 import 'backups_dialog.dart';
 import 'cheats/cheats_view.dart';
 import 'controls.dart';
+import 'direct_update.dart';
+import 'direct_update_dialog.dart';
 import 'export_file.dart';
 import 'editor.dart';
 import 'entry_dialog.dart';
@@ -170,6 +172,18 @@ class _HomePageState extends State<HomePage> {
       _incomingSub = incoming.available.listen((_) => _takeIncoming());
       // A file that launched the app arrives before this listener exists.
       WidgetsBinding.instance.addPostFrameCallback((_) => _takeIncoming());
+    }
+    if (kDirectUpdateEnabled && widget.localeController?.autoCheckUpdates == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _autoCheckForUpdate());
+    }
+  }
+
+  Future<void> _autoCheckForUpdate() async {
+    final service = DirectUpdateService();
+    final result = await service.checkForUpdate();
+    if (!mounted) return;
+    if (result is UpdateAvailable) {
+      await showDirectUpdateDialog(context, service: service, initialUpdate: result);
     }
   }
 
@@ -380,9 +394,8 @@ class _HomePageState extends State<HomePage> {
       await _c.pickAndOpenDocument();
       return _enterOpenedSave();
     }
-    const anyFile = XTypeGroup(label: 'save', uniformTypeIdentifiers: ['public.data'], mimeTypes: ['*/*']);
     try {
-      final files = await openFiles(acceptedTypeGroups: const [anyFile]);
+      final files = await openFiles(acceptedTypeGroups: anyFileTypeGroups('save'));
       if (files.isEmpty) return;
       if (files.length == 1) {
         final file = files.first;

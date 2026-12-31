@@ -690,6 +690,7 @@
   "moduleChooseFile": "Scegli file",
   "moduleRecentEmptyTitle": "Nessun salvataggio Pokémon recente",
   "updateCheck": "Verifica aggiornamenti",
+  "updateAutoCheck": "Verifica automaticamente gli aggiornamenti all'avvio",
   "updateTitle": "Aggiornamento software",
   "updateChecking": "Ricerca aggiornamenti…",
   "updateUpToDate": "Hai già la versione più recente ({version}).",
@@ -699,5 +700,7 @@
   "updateOpened": "File di installazione aperto. Segui le istruzioni per completare.",
   "updateErrorNetwork": "Impossibile contattare il server di aggiornamento. Controlla la connessione e riprova.",
   "updateErrorChecksum": "Il file scaricato non ha superato la verifica. Riprova.",
-  "updateErrorInstall": "Impossibile aprire il file di installazione. Prova a scaricarlo di nuovo."
+  "updateErrorInstall": "Impossibile aprire il file di installazione. Prova a scaricarlo di nuovo.",
+  "updatePortableHint": "La modalità portatile è attiva. Scarica lo ZIP portatile dalla pagina delle release e sostituisci i file in questa cartella per mantenere le impostazioni.",
+  "updateOpenReleasePage": "Apri pagina release"
 }

@@ -5,7 +5,8 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+
+import 'store/app_data_dir.dart';
 
 /// A supported UI language with its locale and native display name.
 class AppLanguage {
@@ -27,10 +28,23 @@ class AppLocaleController extends ChangeNotifier {
     this.storageFile,
     this._backupKeep = 0,
     this._appearance = AppAppearance.system,
+    this._autoCheckUpdates = false,
   }) : _locale = initialLocale;
 
   AppAppearance _appearance;
   AppAppearance get appearance => _appearance;
+
+  bool _autoCheckUpdates;
+
+  /// Whether direct-download builds check for updates once on launch (default: false).
+  bool get autoCheckUpdates => _autoCheckUpdates;
+
+  Future<void> setAutoCheckUpdates(bool value) async {
+    if (_autoCheckUpdates == value) return;
+    _autoCheckUpdates = value;
+    notifyListeners();
+    await _persist();
+  }
 
   Future<void> setAppearance(AppAppearance value) async {
     if (_appearance == value) return;
@@ -161,7 +175,7 @@ class AppLocaleController extends ChangeNotifier {
     File? file = storageFile;
     if (file == null) {
       try {
-        final dir = await getApplicationSupportDirectory();
+        final dir = await resolveAppDataDir();
         file = File(p.join(dir.path, 'settings.json'));
       } on Exception catch (e) {
         debugPrint('settings path unavailable: ${e.runtimeType}');
@@ -170,6 +184,7 @@ class AppLocaleController extends ChangeNotifier {
     Locale? initialLocale;
     var backupKeep = 0;
     var appearance = AppAppearance.system;
+    var autoCheckUpdates = false;
     if (file != null && file.existsSync()) {
       try {
         final raw = jsonDecode(await file.readAsString());
@@ -182,6 +197,7 @@ class AppLocaleController extends ChangeNotifier {
             'dark' => AppAppearance.dark,
             _ => AppAppearance.system,
           };
+          autoCheckUpdates = raw['auto_check_updates'] == true;
         }
       } on Exception catch (e) {
         debugPrint('settings read failed: ${e.runtimeType}');
@@ -192,6 +208,7 @@ class AppLocaleController extends ChangeNotifier {
       storageFile: file,
       backupKeep: backupKeep,
       appearance: appearance,
+      autoCheckUpdates: autoCheckUpdates,
     );
   }
 
@@ -227,6 +244,11 @@ class AppLocaleController extends ChangeNotifier {
         data.remove('backup_keep');
       } else {
         data['backup_keep'] = _backupKeep;
+      }
+      if (_autoCheckUpdates) {
+        data['auto_check_updates'] = true;
+      } else {
+        data.remove('auto_check_updates');
       }
       await file.parent.create(recursive: true);
       await file.writeAsString(const JsonEncoder.withIndent('  ').convert(data));

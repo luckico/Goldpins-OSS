@@ -690,6 +690,7 @@
   "moduleChooseFile": "ファイルを選択",
   "moduleRecentEmptyTitle": "最近開いたポケモンのセーブはありません",
   "updateCheck": "アップデートを確認",
+  "updateAutoCheck": "起動時にアップデートを自動確認",
   "updateTitle": "ソフトウェアアップデート",
   "updateChecking": "アップデートを確認しています…",
   "updateUpToDate": "最新バージョンです（{version}）。",
@@ -699,5 +700,7 @@
   "updateOpened": "インストーラーを開きました。案内に従って更新してください。",
   "updateErrorNetwork": "更新サーバーに接続できませんでした。接続を確認して再試行してください。",
   "updateErrorChecksum": "ダウンロードしたファイルの検証に失敗しました。再試行してください。",
-  "updateErrorInstall": "インストーラーを開けませんでした。再度ダウンロードしてください。"
+  "updateErrorInstall": "インストーラーを開けませんでした。再度ダウンロードしてください。",
+  "updatePortableHint": "ポータブルモードで動作しています。設定を保持するため、リリースページからポータブル ZIP をダウンロードしてこのフォルダ内のファイルを上書きしてください。",
+  "updateOpenReleasePage": "リリースページを開く"
 }

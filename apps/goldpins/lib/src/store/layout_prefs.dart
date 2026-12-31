@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+
+import 'app_data_dir.dart';
 
 /// Remembers layout sizes (pane widths) in `layout.json` in app support storage. Failures are silent:
 /// the layout falls back to its defaults.
@@ -21,7 +22,7 @@ class LayoutPrefs {
   Future<File?> _resolveFile() async {
     if (storageFile != null) return storageFile;
     try {
-      final dir = await getApplicationSupportDirectory();
+      final dir = await resolveAppDataDir();
       return File(p.join(dir.path, 'layout.json'));
     } on Exception catch (e) {
       debugPrint('layout prefs path unavailable: ${e.runtimeType}');

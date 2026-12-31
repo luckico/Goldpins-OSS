@@ -690,6 +690,7 @@
   "moduleChooseFile": "Datei wählen",
   "moduleRecentEmptyTitle": "Keine letzten Pokémon-Speicherstände",
   "updateCheck": "Nach Updates suchen",
+  "updateAutoCheck": "Beim Start automatisch nach Updates suchen",
   "updateTitle": "Software-Update",
   "updateChecking": "Suche nach Updates…",
   "updateUpToDate": "Sie verwenden die neueste Version ({version}).",
@@ -699,5 +700,7 @@
   "updateOpened": "Installationsdatei geöffnet. Folgen Sie den Anweisungen zum Abschließen.",
   "updateErrorNetwork": "Update-Server nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "updateErrorChecksum": "Die geladene Datei konnte nicht verifiziert werden. Bitte erneut versuchen.",
-  "updateErrorInstall": "Installationsdatei konnte nicht geöffnet werden. Bitte erneut laden."
+  "updateErrorInstall": "Installationsdatei konnte nicht geöffnet werden. Bitte erneut laden.",
+  "updatePortableHint": "Der portable Modus ist aktiv. Laden Sie die portable ZIP-Datei von der Release-Seite herunter und ersetzen Sie die Dateien in diesem Ordner, um Ihre Einstellungen zu behalten.",
+  "updateOpenReleasePage": "Release-Seite öffnen"
 }

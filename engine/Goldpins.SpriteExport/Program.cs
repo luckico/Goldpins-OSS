@@ -1,13 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Exports upstream sprites (PKHeX.Drawing.PokeSprite) for the app, named by their upstream resource
-// name, plus an index used to diff upstream syncs.
+// Exports upstream sprites (PKHeX.Drawing.PokeSprite) into a single binary archive
+// (`sprites.pak`) for the app, plus a JSON index used to diff upstream syncs.
 //
 //   Goldpins.SpriteExport <pkhex root> <output dir> <index.json> [full|store]
 //
 // "store" leaves out images only Nintendo Switch games use (StoreSprites.cs) and does not touch the index,
 // which always describes the full set.
+//
+// Archive format (`sprites.pak`, little-endian):
+//   [4B]  magic   "GPSP"
+//   [4B]  version 1 (uint32)
+//   [4B]  count   N (uint32)
+//   N * entry (sorted by ordinal name):
+//     [2B] nameLen (uint16)
+//     [nameLen B] UTF-8 sprite name (without .png)
+//     [4B] offset  (uint32, byte offset from start of file)
+//     [4B] length  (uint32, byte length of raw PNG)
+//   Followed by concatenated raw PNG payloads.
+using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -38,13 +51,14 @@ Directory.CreateDirectory(outDir);
 
 var switchOnly = edition == "store" ? StoreSprites.SwitchOnly() : null;
 var entries = new SortedDictionary<string, string>(StringComparer.Ordinal);
+var payloads = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
 var written = new HashSet<string>(StringComparer.Ordinal);
 var artworkBase = new HashSet<string>(StringComparer.Ordinal);
 
-void WriteSprite(string name, string source)
+void CollectSprite(string name, string source)
 {
     var bytes = File.ReadAllBytes(source);
-    File.WriteAllBytes(Path.Combine(outDir, name + ".png"), bytes);
+    payloads[name] = bytes;
     entries[name] = Convert.ToHexStringLower(SHA256.HashData(bytes))[..16];
 }
 
@@ -73,7 +87,7 @@ foreach (var (project, include) in sources)
             if (!name.EndsWith('s'))
                 artworkBase.Add(target);
             if (switchOnly?.Invoke(target) != true)
-                WriteSprite(target, source);
+                CollectSprite(target, source);
         }
         else if (project == "PKHeX.Drawing.PokeSprite" && name.StartsWith("b_", StringComparison.Ordinal))
         {
@@ -83,7 +97,7 @@ foreach (var (project, include) in sources)
         {
             primaryItems.Add(name);
             if (switchOnly?.Invoke(name) != true)
-                WriteSprite(name, source);
+                CollectSprite(name, source);
         }
         else if (project == "PKHeX.Drawing.PokeSprite" && name.StartsWith("aitem_", StringComparison.Ordinal))
         {
@@ -98,7 +112,7 @@ foreach (var (project, include) in sources)
             continue;
         if (switchOnly?.Invoke(target) == true)
             continue;
-        WriteSprite(target, source);
+        CollectSprite(target, source);
     }
     foreach (var (target, source) in itemFallbacks)
     {
@@ -106,13 +120,37 @@ foreach (var (project, include) in sources)
             continue;
         if (switchOnly?.Invoke(target) == true)
             continue;
-        WriteSprite(target, source);
+        CollectSprite(target, source);
     }
+}
+
+// Write single binary archive `sprites.pak`.
+var encodedNames = payloads.Keys.Select(k => (Name: k, Bytes: Encoding.UTF8.GetBytes(k))).ToList();
+var headerSize = 12 + encodedNames.Sum(e => 2 + e.Bytes.Length + 8);
+var pakPath = Path.Combine(outDir, "sprites.pak");
+using (var fs = File.Create(pakPath))
+using (var bw = new BinaryWriter(fs))
+{
+    bw.Write("GPSP"u8);
+    bw.Write((uint)1);
+    bw.Write((uint)payloads.Count);
+    uint offset = (uint)headerSize;
+    foreach (var (name, nameBytes) in encodedNames)
+    {
+        var data = payloads[name];
+        bw.Write((ushort)nameBytes.Length);
+        bw.Write(nameBytes);
+        bw.Write(offset);
+        bw.Write((uint)data.Length);
+        offset += (uint)data.Length;
+    }
+    foreach (var (name, _) in encodedNames)
+        bw.Write(payloads[name]);
 }
 
 if (edition == "store")
 {
-    Console.WriteLine($"Exported {entries.Count} store edition sprites to {outDir}");
+    Console.WriteLine($"Exported {entries.Count} store edition sprites to {pakPath}");
     return 0;
 }
 
@@ -124,5 +162,5 @@ var index = new JsonObject
 };
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(indexPath))!);
 File.WriteAllText(indexPath, index.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
-Console.WriteLine($"Exported {entries.Count} sprites to {outDir}");
+Console.WriteLine($"Exported {entries.Count} sprites to {pakPath}");
 return 0;

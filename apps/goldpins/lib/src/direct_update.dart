@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'store/app_data_dir.dart';
+
 /// Enabled only for direct-download FULL builds (`--dart-define=GOLDPINS_DIRECT_UPDATE=true`).
 /// Store builds (App Store / Google Play) keep this `false` so no network update UI or code is active.
 const bool kDirectUpdateEnabled = bool.fromEnvironment('GOLDPINS_DIRECT_UPDATE', defaultValue: false);
@@ -91,11 +93,13 @@ class UpdateManifest {
     );
   }
 
-  UpdateAsset? assetForPlatform({bool? isMacOS, bool? isAndroid}) {
+  UpdateAsset? assetForPlatform({bool? isMacOS, bool? isAndroid, bool? isWindows}) {
     final mac = isMacOS ?? (!kIsWeb && Platform.isMacOS);
     final droid = isAndroid ?? (!kIsWeb && Platform.isAndroid);
+    final win = isWindows ?? (!kIsWeb && Platform.isWindows);
     if (mac) return assets['macos-arm64'];
     if (droid) return assets['android'];
+    if (win) return assets['windows-x64'];
     return null;
   }
 }
@@ -138,27 +142,36 @@ class DirectUpdateService {
     Uri? manifestUrl,
     String? currentVersion,
     int? currentBuild,
+    bool? isPortableMode,
     HttpClient Function()? httpClientFactory,
     Future<Directory> Function()? tempDirProvider,
     Future<bool> Function(String path)? installerOpener,
+    Future<bool> Function(Uri url)? urlOpener,
   }) : manifestUrl = manifestUrl ?? Uri.parse(kDirectUpdateManifestUrl),
        currentVersion = currentVersion ?? kAppVersion,
        currentBuild = currentBuild ?? kAppBuild,
+       isPortableMode = isPortableMode ?? isWindowsPortableMode(),
        _httpClientFactory = httpClientFactory ?? HttpClient.new,
        _tempDirProvider = tempDirProvider ?? getTemporaryDirectory,
-       _installerOpener = installerOpener ?? _defaultOpenInstaller;
+       _installerOpener = installerOpener ?? _defaultOpenInstaller,
+       _urlOpener = urlOpener ?? _defaultOpenUrl;
 
   static const _channel = MethodChannel('com.luckico.goldpins/direct_update');
   static const _timeout = Duration(seconds: 15);
+  static final Uri defaultReleasePageUrl = Uri.parse(
+    'https://github.com/luckico/Goldpins-OSS/releases/latest',
+  );
 
   final Uri manifestUrl;
   final String currentVersion;
   final int currentBuild;
+  final bool isPortableMode;
   final HttpClient Function() _httpClientFactory;
   final Future<Directory> Function() _tempDirProvider;
   final Future<bool> Function(String path) _installerOpener;
+  final Future<bool> Function(Uri url) _urlOpener;
 
-  Future<UpdateCheckResult> checkForUpdate({bool? isMacOS, bool? isAndroid}) async {
+  Future<UpdateCheckResult> checkForUpdate({bool? isMacOS, bool? isAndroid, bool? isWindows}) async {
     final client = _httpClientFactory()..connectionTimeout = _timeout;
     try {
       final request = await client.getUrl(manifestUrl).timeout(_timeout);
@@ -170,7 +183,7 @@ class DirectUpdateService {
       final body = await response.transform(utf8.decoder).join().timeout(_timeout);
       final manifest = UpdateManifest.tryParseJson(body);
       if (manifest == null) return const UpdateCheckFailed(UpdateErrorCode.invalidManifest);
-      final asset = manifest.assetForPlatform(isMacOS: isMacOS, isAndroid: isAndroid);
+      final asset = manifest.assetForPlatform(isMacOS: isMacOS, isAndroid: isAndroid, isWindows: isWindows);
       if (asset == null) return const UpdateCheckFailed(UpdateErrorCode.unsupportedPlatform);
 
       if (!isNewerVersion(
@@ -260,9 +273,54 @@ class DirectUpdateService {
     }
   }
 
-  Future<bool> openInstaller(File file) => _installerOpener(file.path);
+  Future<bool> openInstaller(File file) {
+    if (isPortableMode) return Future.value(false);
+    return _installerOpener(file.path);
+  }
+
+  /// Opens the release page in the system browser (used in Windows portable mode
+  /// so the Inno Setup installer does not install a separate copy).
+  Future<bool> openReleasePage(Uri? url) {
+    final target = (url != null && url.scheme == 'https' && url.host.isNotEmpty)
+        ? url
+        : defaultReleasePageUrl;
+    return _urlOpener(target);
+  }
+
+  static Future<bool> _defaultOpenUrl(Uri url) async {
+    if (url.scheme != 'https' || url.host.isEmpty) return false;
+    if (!kIsWeb && Platform.isWindows) {
+      try {
+        await Process.start('explorer.exe', [url.toString()], mode: ProcessStartMode.detached);
+        return true;
+      } on ProcessException {
+        return false;
+      }
+    }
+    if (!kIsWeb && Platform.isMacOS) {
+      try {
+        await Process.start('open', [url.toString()], mode: ProcessStartMode.detached);
+        return true;
+      } on ProcessException {
+        return false;
+      }
+    }
+    return false;
+  }
 
   static Future<bool> _defaultOpenInstaller(String path) async {
+    if (!kIsWeb && Platform.isWindows) {
+      try {
+        await Process.start(
+          path,
+          const ['/SILENT', '/CLOSEAPPLICATIONS', '/RESTARTAPPLICATIONS'],
+          mode: ProcessStartMode.detached,
+        );
+        return true;
+      } on ProcessException {
+        return false;
+      }
+    }
     try {
       return await _channel.invokeMethod<bool>('openInstaller', path) ?? false;
     } on PlatformException {

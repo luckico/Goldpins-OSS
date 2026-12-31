@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:goldpins/src/incoming.dart';
+import 'package:goldpins/src/store/app_data_dir.dart';
 import 'package:goldpins/src/store/kinkan.dart';
 import 'package:goldpins/src/store/recent_files.dart';
 import 'package:goldpins/src/store/safe_write.dart';
@@ -14,7 +16,9 @@ void main() {
   setUp(() => tmp = Directory.systemTemp.createTempSync('goldpins-store-'));
   tearDown(() {
     // Restore permissions changed by a test before deleting.
-    Process.runSync('chmod', ['-R', 'u+rwx', tmp.path]);
+    if (!Platform.isWindows) {
+      Process.runSync('chmod', ['-R', 'u+rwx', tmp.path]);
+    }
     tmp.deleteSync(recursive: true);
   });
 
@@ -46,7 +50,7 @@ void main() {
       expect(() => SafeWriter.write(f, bytes(2)),
           throwsA(isA<StoreException>().having((e) => e.code, 'code', StoreErrorCode.folderNotWritable)));
       expect(f.readAsBytesSync(), bytes(1));
-    });
+    }, skip: Platform.isWindows ? 'chmod is POSIX-only' : false);
 
     test('a failed temp write keeps the original and the backup', () {
       final f = File(p.join(tmp.path, 'battery.sav'))..writeAsBytesSync(bytes(1));
@@ -155,7 +159,7 @@ void main() {
 
     test('uses link/index.json for titles and running state, ignoring unsafe paths', () {
       final f = save('gba', 'c' * 64, 'mgba', bytes(1));
-      final rel = p.relative(f.path, from: tmp.path);
+      final rel = p.relative(f.path, from: tmp.path).replaceAll(r'\', '/');
       File(p.join(tmp.path, 'link', 'index.json'))
         ..parent.createSync(recursive: true)
         ..writeAsStringSync(jsonEncode({
@@ -212,5 +216,96 @@ void main() {
     final old = RecentSaveEntry.fromJson({'path': '/x/main', 'name': 'main', 'opened_at': 1000})!;
     expect(old.gameId, isNull);
     expect(old.generation, 0);
+  });
+
+  group('resolveAppDataDir', () {
+    test('uses fallback on Windows when neither portable.txt nor user_data exists', () async {
+      final exeDir = Directory(p.join(tmp.path, 'app'))..createSync();
+      final fallback = Directory(p.join(tmp.path, 'appdata'))..createSync();
+      final dir = await resolveAppDataDir(
+        isWindows: true,
+        executablePath: p.join(exeDir.path, 'goldpins.exe'),
+        fallbackProvider: () async => fallback,
+      );
+      expect(dir.path, fallback.path);
+    });
+
+    test('activates portable user_data on Windows when portable.txt exists', () async {
+      final exeDir = Directory(p.join(tmp.path, 'app'))..createSync();
+      final fallback = Directory(p.join(tmp.path, 'appdata'))..createSync();
+      File(p.join(exeDir.path, 'portable.txt')).writeAsStringSync('');
+      final dir = await resolveAppDataDir(
+        isWindows: true,
+        executablePath: p.join(exeDir.path, 'goldpins.exe'),
+        fallbackProvider: () async => fallback,
+      );
+      expect(dir.path, p.join(exeDir.path, 'user_data'));
+      expect(dir.existsSync(), isTrue);
+    });
+
+    test('activates portable user_data on Windows when user_data folder already exists', () async {
+      final exeDir = Directory(p.join(tmp.path, 'app'))..createSync();
+      final userData = Directory(p.join(exeDir.path, 'user_data'))..createSync();
+      final fallback = Directory(p.join(tmp.path, 'appdata'))..createSync();
+      final dir = await resolveAppDataDir(
+        isWindows: true,
+        executablePath: p.join(exeDir.path, 'goldpins.exe'),
+        fallbackProvider: () async => fallback,
+      );
+      expect(dir.path, userData.path);
+    });
+
+    test('always uses fallback on non-Windows even if portable.txt exists', () async {
+      final exeDir = Directory(p.join(tmp.path, 'app'))..createSync();
+      final fallback = Directory(p.join(tmp.path, 'appdata'))..createSync();
+      File(p.join(exeDir.path, 'portable.txt')).writeAsStringSync('');
+      final dir = await resolveAppDataDir(
+        isWindows: false,
+        executablePath: p.join(exeDir.path, 'goldpins'),
+        fallbackProvider: () async => fallback,
+      );
+      expect(dir.path, fallback.path);
+    });
+    test('isWindowsPortableMode reflects marker presence', () {
+      final exeDir = Directory(p.join(tmp.path, 'portable-check'))..createSync();
+      final exe = p.join(exeDir.path, 'goldpins.exe');
+      expect(isWindowsPortableMode(isWindows: true, executablePath: exe), isFalse);
+      File(p.join(exeDir.path, 'portable.txt')).writeAsStringSync('');
+      expect(isWindowsPortableMode(isWindows: true, executablePath: exe), isTrue);
+      expect(isWindowsPortableMode(isWindows: false, executablePath: exe), isFalse);
+    });
+  });
+
+  test('WindowsIncomingFiles delivers existing CLI args once and reads dropped files', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final saveFile = File(p.join(tmp.path, 'emerald.sav'))..writeAsBytesSync(const [1, 2, 3]);
+    final droppedFile = File(p.join(tmp.path, 'moon.sav'))..writeAsBytesSync(const [4, 5, 6]);
+    const channel = MethodChannel('com.luckico.goldpins/windows_incoming_test');
+    final queued = <String>[droppedFile.path];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async {
+        if (call.method == 'takeIncomingFiles') {
+          final out = List<String>.from(queued);
+          queued.clear();
+          return out;
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+    });
+
+    final incoming = WindowsIncomingFiles(
+      initialArgs: ['--flag', p.join(tmp.path, 'missing.sav'), saveFile.path],
+      channel: channel,
+    );
+    final first = await incoming.take();
+    expect(first.map((f) => f.path).toList(), [saveFile.path, droppedFile.path]);
+    expect(first.map((f) => f.name).toList(), ['emerald.sav', 'moon.sav']);
+
+    final second = await incoming.take();
+    expect(second, isEmpty);
   });
 }

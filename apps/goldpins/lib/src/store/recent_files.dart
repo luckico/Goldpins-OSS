@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+
+import 'app_data_dir.dart';
 
 /// A recently opened local save file entry (F-07).
 class RecentSaveEntry {
@@ -87,7 +88,7 @@ class RecentFilesStore {
   Future<File?> _resolveFile() async {
     if (storageFile != null) return storageFile;
     try {
-      final dir = await getApplicationSupportDirectory();
+      final dir = await resolveAppDataDir();
       return File(p.join(dir.path, 'recent_files.json'));
     } on Exception catch (e) {
       debugPrint('recent files path unavailable: ${e.runtimeType}');

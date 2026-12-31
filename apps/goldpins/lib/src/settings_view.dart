@@ -169,6 +169,17 @@ class SettingsView extends StatelessWidget {
                       style: monoTabular(TextStyle(fontSize: 12, color: p.inkMuted)),
                     ),
                     const SizedBox(height: 16),
+                    if (kDirectUpdateEnabled && lc != null) ...[
+                      ListenableBuilder(
+                        listenable: lc,
+                        builder: (context, _) => GoldpinsSwitchRow(
+                          label: l10n.updateAutoCheck,
+                          value: lc.autoCheckUpdates,
+                          onChanged: lc.setAutoCheckUpdates,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

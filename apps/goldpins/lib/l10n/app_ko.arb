@@ -690,6 +690,7 @@
   "moduleChooseFile": "파일 선택",
   "moduleRecentEmptyTitle": "최근에 연 포켓몬 세이브가 없습니다",
   "updateCheck": "업데이트 확인",
+  "updateAutoCheck": "실행 시 자동으로 업데이트 확인",
   "updateTitle": "소프트웨어 업데이트",
   "updateChecking": "업데이트를 확인하는 중…",
   "updateUpToDate": "최신 버전입니다({version}).",
@@ -699,5 +700,7 @@
   "updateOpened": "설치 파일을 열었습니다. 안내에 따라 업데이트를 완료하세요.",
   "updateErrorNetwork": "업데이트 서버에 연결할 수 없습니다. 네트워크를 확인한 후 다시 시도하세요.",
   "updateErrorChecksum": "다운로드한 파일 검증에 실패했습니다. 다시 시도하세요.",
-  "updateErrorInstall": "설치 파일을 열 수 없습니다. 다시 다운로드하세요."
+  "updateErrorInstall": "설치 파일을 열 수 없습니다. 다시 다운로드하세요.",
+  "updatePortableHint": "포터블 모드로 실행 중입니다. 설정을 유지하려면 릴리스 페이지에서 포터블 ZIP을 다운로드하여 이 폴더의 파일을 덮어쓰세요.",
+  "updateOpenReleasePage": "릴리스 페이지 열기"
 }

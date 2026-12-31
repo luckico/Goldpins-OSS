@@ -57,8 +57,7 @@ class _PokemonLibraryViewState extends State<PokemonLibraryView> {
   static bool get _canPickFolder => Platform.isMacOS || Platform.isWindows || Platform.isLinux;
 
   Future<void> _addFiles() async {
-    const anyFile = XTypeGroup(label: 'Pokémon', uniformTypeIdentifiers: ['public.data'], mimeTypes: ['*/*']);
-    final files = await openFiles(acceptedTypeGroups: const [anyFile]);
+    final files = await openFiles(acceptedTypeGroups: anyFileTypeGroups('Pokémon'));
     if (files.isEmpty || !mounted) return;
     await _read([
       for (final f in files) (f.name, () => f.readAsBytes()),

@@ -6,13 +6,17 @@ import 'controls.dart';
 import 'direct_update.dart';
 import 'theme.dart';
 
-Future<void> showDirectUpdateDialog(BuildContext context, {DirectUpdateService? service}) {
+Future<void> showDirectUpdateDialog(
+  BuildContext context, {
+  DirectUpdateService? service,
+  UpdateAvailable? initialUpdate,
+}) {
   final updater = service ?? DirectUpdateService();
   return showGoldpinsDialog<void>(
     context: context,
     title: AppLocalizations.of(context).updateTitle,
     maxWidth: 420,
-    content: _DirectUpdateBody(service: updater),
+    content: _DirectUpdateBody(service: updater, initialUpdate: initialUpdate),
     actions: const [],
   );
 }
@@ -20,9 +24,10 @@ Future<void> showDirectUpdateDialog(BuildContext context, {DirectUpdateService? 
 enum _UpdatePhase { checking, upToDate, available, downloading, opened, failed }
 
 class _DirectUpdateBody extends StatefulWidget {
-  const _DirectUpdateBody({required this.service});
+  const _DirectUpdateBody({required this.service, this.initialUpdate});
 
   final DirectUpdateService service;
+  final UpdateAvailable? initialUpdate;
 
   @override
   State<_DirectUpdateBody> createState() => _DirectUpdateBodyState();
@@ -40,7 +45,15 @@ class _DirectUpdateBodyState extends State<_DirectUpdateBody> {
   @override
   void initState() {
     super.initState();
-    _check();
+    final initial = widget.initialUpdate;
+    if (initial != null) {
+      _manifest = initial.manifest;
+      _asset = initial.asset;
+      _total = initial.asset.size;
+      _phase = _UpdatePhase.available;
+    } else {
+      _check();
+    }
   }
 
   @override
@@ -116,6 +129,19 @@ class _DirectUpdateBodyState extends State<_DirectUpdateBody> {
     }
   }
 
+  Future<void> _openReleasePage() async {
+    final opened = await widget.service.openReleasePage(_manifest?.releaseUrl);
+    if (!mounted) return;
+    if (opened) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _error = UpdateErrorCode.installFailed;
+        _phase = _UpdatePhase.failed;
+      });
+    }
+  }
+
   String _errorMessage(AppLocalizations l10n, UpdateErrorCode code) => switch (code) {
     UpdateErrorCode.checksumMismatch => l10n.updateErrorChecksum,
     UpdateErrorCode.installFailed => l10n.updateErrorInstall,
@@ -162,7 +188,13 @@ class _DirectUpdateBodyState extends State<_DirectUpdateBody> {
                 l10n.updateAvailable(_manifest!.version),
                 style: TextStyle(fontSize: 13.5, color: p.ink, height: 1.4),
               ),
-              if (_asset?.size case final int sz) ...[
+              if (widget.service.isPortableMode) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.updatePortableHint,
+                  style: TextStyle(fontSize: 12.5, color: p.inkSecondary, height: 1.4),
+                ),
+              ] else if (_asset?.size case final int sz) ...[
                 const SizedBox(height: 6),
                 Text(_formatSize(sz), style: monoTabular(TextStyle(fontSize: 12, color: p.inkSecondary))),
               ],
@@ -225,10 +257,12 @@ class _DirectUpdateBodyState extends State<_DirectUpdateBody> {
               if (_phase == _UpdatePhase.available) ...[
                 const SizedBox(width: 8),
                 GoldpinsButton(
-                  label: l10n.updateDownloadInstall,
+                  label: widget.service.isPortableMode
+                      ? l10n.updateOpenReleasePage
+                      : l10n.updateDownloadInstall,
                   variant: GoldpinsButtonVariant.primary,
                   size: GoldpinsControlSize.sm,
-                  onPressed: _downloadAndInstall,
+                  onPressed: widget.service.isPortableMode ? _openReleasePage : _downloadAndInstall,
                 ),
               ],
             ],

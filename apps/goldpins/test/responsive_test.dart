@@ -14,6 +14,7 @@ import 'package:goldpins/src/game_theme.dart';
 import 'package:goldpins/src/modules_view.dart';
 import 'package:goldpins/src/save_view.dart';
 import 'package:goldpins/src/session.dart';
+import 'package:goldpins/src/sprite_pack.dart';
 import 'package:goldpins/src/theme.dart';
 import 'package:goldpins/src/widgets.dart';
 
@@ -46,8 +47,12 @@ void main() {
   });
 
   testWidgets('centred sprites keep their size and aspect ratio in any box', (tester) async {
-    const asset = 'assets/sprites/b_1.png';
-    await tester.runAsync(() => SpriteGeometryCache.load(asset));
+    await tester.runAsync(() => SpriteGeometryCache.load('b_1'));
+    expect(SpritePack.loaded, isNotNull);
+    expect(SpritePack.loaded!.contains('b_1'), isTrue);
+    expect(const SpritePackImage('b_1'), const SpritePackImage('b_1'));
+    expect(const SpritePackImage('b_1').hashCode, const SpritePackImage('b_1').hashCode);
+    expect(const SpritePackImage('b_1'), isNot(const SpritePackImage('b_25')));
     for (final (box, expected) in [
       (const Size(144, 120), const Size(136, 112)), // whole-number 2x
       (const Size(90, 70), const Size(68, 56)), // 1x, box wider and taller than the canvas

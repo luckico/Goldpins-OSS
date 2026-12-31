@@ -4,6 +4,8 @@ import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
+
+import 'export_file.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
@@ -413,8 +415,7 @@ class _SaveViewState extends State<SaveView> {
   }
 
   Future<void> _importPkmFileTo(Loc loc) async {
-    const anyFile = XTypeGroup(label: 'Pokémon', uniformTypeIdentifiers: ['public.data'], mimeTypes: ['*/*']);
-    final files = await openFiles(acceptedTypeGroups: const [anyFile]);
+    final files = await openFiles(acceptedTypeGroups: anyFileTypeGroups('Pokémon'));
     if (files.isEmpty || !mounted) return;
     if (files.length == 1 && !files.first.name.toLowerCase().endsWith('.zip')) {
       final bytes = await files.first.readAsBytes();

@@ -916,6 +916,7 @@
   "moduleChooseFile": "Choose file",
   "moduleRecentEmptyTitle": "No recent Pokémon saves",
   "updateCheck": "Check for updates",
+  "updateAutoCheck": "Automatically check for updates on launch",
   "updateTitle": "Software Update",
   "updateChecking": "Checking for updates…",
   "updateUpToDate": "You are up to date ({version}).",
@@ -939,5 +940,7 @@
   "updateOpened": "Installer opened. Follow the prompt to finish updating.",
   "updateErrorNetwork": "Could not reach the update server. Check your connection and try again.",
   "updateErrorChecksum": "The downloaded file did not pass verification. Please try again.",
-  "updateErrorInstall": "Could not open the installer. Try downloading again."
+  "updateErrorInstall": "Could not open the installer. Try downloading again.",
+  "updatePortableHint": "Portable mode is active. Download the portable ZIP from the release page and replace the files in this folder to keep your settings.",
+  "updateOpenReleasePage": "Open Release Page"
 }

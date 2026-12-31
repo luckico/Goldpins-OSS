@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'controls.dart';
+import 'sprite_pack.dart';
 import 'theme.dart';
 import 'icons.dart';
 
@@ -497,7 +498,7 @@ class SpriteImage extends StatelessWidget {
       child: Icon(GoldpinsIcons.creature, size: size == null ? 22 : size! * 0.45, color: p.inkMuted),
     );
     Widget image(String n, Widget Function() orElse) => _CentredSprite(
-      asset: 'assets/sprites/$n.png',
+      name: n,
       native: nativeSize(n),
       size: size,
       maxScale: maxScale,
@@ -516,19 +517,21 @@ abstract final class SpriteGeometryCache {
   static final _done = <String, SpriteGeometry?>{};
   static final _pending = <String, Future<SpriteGeometry?>>{};
 
-  static bool isKnown(String asset) => _done.containsKey(asset);
-  static SpriteGeometry? known(String asset) => _done[asset];
+  static bool isKnown(String name) => _done.containsKey(name);
+  static SpriteGeometry? known(String name) => _done[name];
 
-  static Future<SpriteGeometry?> load(String asset) => _pending[asset] ??= _measure(asset).then((g) {
-    _done[asset] = g;
-    _pending.remove(asset);
+  static Future<SpriteGeometry?> load(String name) => _pending[name] ??= _measure(name).then((g) {
+    _done[name] = g;
+    _pending.remove(name);
     return g;
   });
 
-  static Future<SpriteGeometry?> _measure(String asset) async {
+  static Future<SpriteGeometry?> _measure(String name) async {
     try {
-      final data = await rootBundle.load(asset);
-      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final pack = await SpritePack.load();
+      final raw = pack.bytesOf(name);
+      if (raw == null) return null;
+      final codec = await ui.instantiateImageCodec(raw);
       final frame = await codec.getNextFrame();
       final img = frame.image;
       final w = img.width, h = img.height;
@@ -563,14 +566,14 @@ abstract final class SpriteGeometryCache {
 
 class _CentredSprite extends StatefulWidget {
   const _CentredSprite({
-    required this.asset,
+    required this.name,
     required this.native,
     required this.size,
     required this.maxScale,
     required this.orElse,
   });
 
-  final String asset;
+  final String name;
   final Size? native;
   final double? size;
   final int maxScale;
@@ -590,25 +593,25 @@ class _CentredSpriteState extends State<_CentredSprite> {
   @override
   void didUpdateWidget(_CentredSprite old) {
     super.didUpdateWidget(old);
-    if (old.asset != widget.asset) _ensure();
+    if (old.name != widget.name) _ensure();
   }
 
   void _ensure() {
-    final asset = widget.asset;
-    if (SpriteGeometryCache.isKnown(asset)) return;
-    SpriteGeometryCache.load(asset).then((_) {
-      if (mounted && widget.asset == asset) setState(() {});
+    final name = widget.name;
+    if (SpriteGeometryCache.isKnown(name)) return;
+    SpriteGeometryCache.load(name).then((_) {
+      if (mounted && widget.name == name) setState(() {});
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final asset = widget.asset;
+    final name = widget.name;
     final size = widget.size;
     final native = widget.native;
     // Until the sprite has been measured, hold its place empty rather than draw it off-centre and jump.
-    final known = SpriteGeometryCache.isKnown(asset);
-    final geo = SpriteGeometryCache.known(asset);
+    final known = SpriteGeometryCache.isKnown(name);
+    final geo = SpriteGeometryCache.known(name);
 
     return LayoutBuilder(
       builder: (context, c) {
@@ -622,11 +625,11 @@ class _CentredSpriteState extends State<_CentredSprite> {
         final k = native == null ? null : SpriteImage.integerScale(native, box, widget.maxScale);
         final Widget img;
         final double scale;
-        final isArtwork = asset.contains('/b_') || asset.contains('/b_egg');
+        final isArtwork = name.startsWith('b_') || name == 'b_egg';
         if (k != null) {
           scale = k.toDouble();
-          img = Image.asset(
-            asset,
+          img = Image(
+            image: SpritePackImage(name),
             width: native!.width * k,
             height: native.height * k,
             filterQuality: isArtwork ? FilterQuality.medium : FilterQuality.none,
@@ -635,8 +638,8 @@ class _CentredSpriteState extends State<_CentredSprite> {
           );
         } else {
           scale = canvas == null ? 1 : math.min(box.width / canvas.width, box.height / canvas.height);
-          img = Image.asset(
-            asset,
+          img = Image(
+            image: SpritePackImage(name),
             width: canvas == null ? box.width : canvas.width * scale,
             height: canvas == null ? box.height : canvas.height * scale,
             filterQuality: FilterQuality.medium,

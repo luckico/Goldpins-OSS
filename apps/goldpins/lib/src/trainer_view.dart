@@ -1536,7 +1536,7 @@ class _BadgeToggle extends StatelessWidget {
                       0.33, 0.33, 0.33, 0, 0,
                       0, 0, 0, 1, 0,
                     ]),
-              child: Image.asset('assets/badges/badge_$image.png', filterQuality: FilterQuality.medium),
+              child: Image.asset('assets/badges/badge_$image.png', fit: BoxFit.contain, filterQuality: FilterQuality.medium),
             ),
           ),
         ),

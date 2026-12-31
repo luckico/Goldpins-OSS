@@ -397,7 +397,7 @@ TextStyle tabular(TextStyle? base) =>
 /// Monospace tabular style for raw byte inspection and offsets.
 TextStyle monoTabular(TextStyle? base) => tabular(base).copyWith(
   fontFamily: 'SF Mono',
-  fontFamilyFallback: const ['JetBrains Mono', 'Menlo', 'Consolas', 'Roboto Mono', 'monospace'],
+  fontFamilyFallback: const ['JetBrains Mono', 'Menlo', 'Consolas', 'Microsoft YaHei UI', 'Roboto Mono', 'monospace'],
 );
 
 /// Micro label: small, crisp monospace capitals. Callers pass already upper-cased text.

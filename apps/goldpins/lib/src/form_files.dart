@@ -232,9 +232,8 @@ class _FormFileRowState extends State<FormFileRow> {
   }
 
   Future<void> _import({bool picture = false}) async {
-    const anyFile = XTypeGroup(label: 'File', uniformTypeIdentifiers: ['public.data'], mimeTypes: ['*/*']);
     const images = XTypeGroup(label: 'PNG', extensions: ['png'], uniformTypeIdentifiers: ['public.png'], mimeTypes: ['image/png']);
-    final file = await openFile(acceptedTypeGroups: [picture ? images : anyFile]);
+    final file = await openFile(acceptedTypeGroups: picture ? const [images] : anyFileTypeGroups('File'));
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     if (!mounted) return;
