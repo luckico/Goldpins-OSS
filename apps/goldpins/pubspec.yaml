@@ -1,7 +1,7 @@
 name: goldpins
 description: Goldpins — save editor.
 publish_to: none
-version: 2026.12.1+9
+version: 2026.12.2+10
 
 environment:
   sdk: ^3.14.0
